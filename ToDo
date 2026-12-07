@@ -1,0 +1,56 @@
+Les Choses a faire :
+- Tache a faire ensemble :
+    - COnception de la base :
+    - Ecriture de script d'initialisation de base :
+    - Lister les fonctionnalites (attendues et necessaire) et les pages :
+    - repartition des taches :
+    - Userflow : 
+
+
+
+- Tache a faire un a un :
+    - ecriture script :
+        - script suppression de tous les donnees :
+        - script des modifications de base qu'on a besoin dans les fonctions :
+            - 
+    - maquette : 
+    - 
+
+UserFlow :
+Site tirer Exemple : https://mgstationery.mg/
+
+Page Inscription 
+
+Page Connexion 
+
+Page Acceuil : 
+    - bouton connecter 
+            - Page Connexion
+    - bouton inscription 
+            - Page Inscription 
+    - Bouton A propos 
+            - page de notre societe
+    - Bouton Contact 
+            - Contact de notre societe 
+            - email de notre societe
+            - localisation
+            - possibilite d'envoie de message directement sur le site   
+                    - champs de message
+                    - numero de envoyeur 
+    - page debut ouvert 
+        - liste de produits promotion
+        - liste de produits en remise / en solde 
+        - liste de produits les plus vendues 
+        - liste de nouveaute 
+    - page de produit 
+        - liste de tous les produits (un carte de produit : Nom, prix, categorie, statut : sold out, dispo, image de produit);
+        - triage de ces liste par critere( date , prix)
+        - recherche de produits par nom 
+    - 
+
+
+Fonctionnalite de Papeterie selon les pages :
+    - Page Accueil :
+        - 
+    - Page Authentification :   
+        
