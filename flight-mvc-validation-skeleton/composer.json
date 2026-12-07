@@ -1,7 +1,8 @@
 {
   "require": {
-    "flight/flight": "^2.0"
+    "mikecao/flight": "^3.0"
   },
+
   "autoload": {
     "classmap": [
       "app/"
