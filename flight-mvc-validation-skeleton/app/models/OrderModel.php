@@ -12,10 +12,16 @@ class OrderModel
     public function getAllOrders(): array
     {
         $sql = '
-            SELECT o.*
+            SELECT
+                o.idOrder,
+                o.date,
+                o.statut,
+                COALESCE(c.nom, c.email, \'Client inconnu\') AS customer
             FROM orders o
-            ORDER BY o.id DESC
+            LEFT JOIN customers c ON c.idCustomer = o.idCustomer
+            ORDER BY o.idOrder DESC
         ';
+
         $stmt = $this->db->query($sql);
 
         return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
