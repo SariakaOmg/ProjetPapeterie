@@ -22,9 +22,14 @@ Les Choses a faire :
 UserFlow :
 Site tirer Exemple : https://mgstationery.mg/
 
-Page Inscription 
 
-Page Connexion 
+Page Inscription :
+    - 
+
+Page Connexion :
+    - 
+
+Avec bouton en bas en tant que Admin, Emplyoye, Gestionnaire
 
 Page Acceuil : 
     - bouton connecter 
@@ -33,19 +38,26 @@ Page Acceuil :
             - Page Inscription 
     - Bouton A propos 
             - page de notre societe
-    - page debut ouvert 
+    - page debut ouvert :
         - liste de produits promotion
         - liste de produits en remise / en solde 
         - liste de produits les plus vendues 
         - liste de nouveaute 
-    - page de produit 
-        - liste de tous les produits (un carte de produit : Nom, prix, categorie, statut : sold out, dispo, image de produit);
         - triage de ces listes par critere( date , prix)
         - recherche de produits par nom 
+        - liste de collection
+    - Page Detail produit :
+        - Nom 
+        - Photo 
+        - Restant 
+        - Nombre minimum de vente
+        - prix
+        - prevu pour cette 
 
 Page de commande 
         - formulaire Saisie du commande :
-        - 
+        - liste de commande avec statut : 
+        - Bouton Genereation de facture :
 
 Page de Gestionnaire :
         - page connexion :
@@ -57,6 +69,7 @@ Page de Gestionnaire :
                         - Caractere : (Promotion, Reduction)
                         - Prix : 
                     - un bouton ajout de nouveaux produits
+                    - Bouton Ajout de Collection
 
                 
                 - detail de produit :
@@ -68,22 +81,34 @@ Page de Gestionnaire :
                     - Saisi de nombre de produit a mettre dans le rayon
                     - Bouton Mettre en promotion
                     - Bouton Ajouter une reduction  (C est l admin qui decide le pourcentage de reduction)
+                    - Ajouter A une collection ou Enlever a une collection
                 
                 - Page ajout de nouveaux produits :
                         - Formulaire : 
                             - bouton commander par fournisseur 
                             - Upload Image 
-                        - 
+                            - Ajout de prix
                 
-                - 
-
+                - Mettre en promotion : 
+                        - Mettre la date le nom de promotion
+                
+                - Mettre en Reduction :
+                        - Suivant le regle de reduction minimale de 
+                
+                - Page Acuueil : 
+                        - schema statistique de Meilleur vente :
+                        - 
 
 Page de Admin :
         - page de Connexion :
         - Page d'inscription : 
-        -
-Fonctionnalite de Papeterie selon les pages :
-    - Page Accueil :
-        - 
-    - Page Authentification :   
+        - Page de Liste d'employe : 
+            - Statut : (EMploye, Gestionnaire)
+        - Detail employe :
+            - Photo
+            - Nom 
+            - Prenom
+            - Salaire  -> Avec bouton (augmenter salaire/ diminuer salaire)
+            - Renvoyer -> Suppression de compte ( Mettre une attention si on supprime un employe ou c est le seule employe restant dans ce domaine)
         
+                

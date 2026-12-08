@@ -6,7 +6,7 @@ class UserController
 {
     function showLoginPage()
     {
-        Flight::render('auth/login', ['error' => null]);
+        Flight::render('login', ['error' => null]);
     }
 
     function Login()
@@ -18,13 +18,14 @@ class UserController
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        $user = checkLogin(Flight::db(), $email, $password);
-
+        $model = new UserModel(Flight::db());
+        $user = $model->checkLogin($email, $password);
+        
         if ($user) {
             $_SESSION['user'] = $user;
             Flight::redirect('/orders/listeCommandes');
         } else {
-            Flight::render('auth/login', ['error' => 'Email ou mot de passe incorrect.']);
+            Flight::render('login', ['error' => 'Email ou mot de passe incorrect.']);
         }
     }
 

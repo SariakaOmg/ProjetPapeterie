@@ -14,7 +14,7 @@ class OrderController
         $orders = $orderModel->getAllOrders();
         $user = $_SESSION['user'] ?? null;
 
-        Flight::render('orders/listeCommandes', [
+        Flight::render('orders/list', [
             'orders' => $orders,
             'user' => $user,
         ]);

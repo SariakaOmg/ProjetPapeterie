@@ -13,12 +13,17 @@ class OrderModel
     {
         $sql = '
             SELECT
-                o.idOrder,
+                o.idOrder AS id,
                 o.date,
-                o.statut,
-                COALESCE(c.nom, c.email, \'Client inconnu\') AS customer
+                o.statut AS status,
+                COALESCE(c.nom, c.email, \'Client inconnu\') AS customer,
+                COALESCE(SUM(ol.qte), 0) AS items,
+                COALESCE(SUM(ol.qte * p.prix), 0) AS total
             FROM orders o
             LEFT JOIN customers c ON c.idCustomer = o.idCustomer
+            LEFT JOIN order_lines ol ON ol.idOrder = o.idOrder
+            LEFT JOIN products p ON p.idProduct = ol.idProduct
+            GROUP BY o.idOrder
             ORDER BY o.idOrder DESC
         ';
 

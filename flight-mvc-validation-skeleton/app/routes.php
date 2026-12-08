@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../controllers/UserController.php';
-require_once __DIR__ . '/../controllers/OrderController.php';
+require_once __DIR__ . '/controllers/UserController.php';
+require_once __DIR__ . '/controllers/OrderController.php';
 
 $userController = new UserController();
 $orderController = new OrderController();
@@ -9,7 +9,8 @@ $orderController = new OrderController();
 Flight::route('GET /login', [$userController, 'showLoginPage']);
 
 Flight::route('POST /login', function () use ($userController) {
-    $userController->Login(Flight::db());
+    // $userController->Login(Flight::db());
+    $userController->Login();
 });
 
 Flight::route('GET /logout', [$userController, 'Logout']);

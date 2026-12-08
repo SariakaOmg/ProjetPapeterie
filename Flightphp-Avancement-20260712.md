@@ -16,7 +16,6 @@
 | Adresse du dépôt Git | https://github.com/SariakaOmg/ProjetPapeterie.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
-
 ---
 
 ## Vue d'ensemble
@@ -48,6 +47,8 @@
     - User Controller : [ ETU004264 ]
     - User Model : [ ETU004264 ]
     - Route : [ ETU004264 ]
+    - Order Model : [ ETU004264 ]
+    - Order Controller : [ ETU004264 ]
     
 - Userflow , Maquette , view [ ETU004067 ]
 - 
@@ -69,9 +70,9 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
+- [x] FlightPHP installé
 - [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
 - [ ] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
