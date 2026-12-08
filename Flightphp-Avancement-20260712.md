@@ -52,7 +52,6 @@
     - Order Controller : [ ETU004264 ]
     
 - Recherche de tous les pages qu'on a besoin et Mise en place de l'architecture de ces pages (userflow) [ ETU004067 ]
-- wireframe [ ETU004067 ]
 - Maquette de chaque page dans le views [ ETU004067 ]
 - Codage des pages / lier avec les controllers les donnees affichees : [ ETU004067 ]
 - Protection des pages selon le rôle : [ ETU004067 ]
