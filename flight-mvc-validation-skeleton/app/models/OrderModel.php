@@ -74,4 +74,50 @@ class OrderModel
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function createOrderSimple(string $email, string $nom, string $date): int
+    {
+        $stmt = $this->db->prepare('SELECT idCustomer FROM customers WHERE email = :email LIMIT 1');
+        $stmt->execute(['email' => $email]);
+        $idCustomer = $stmt->fetchColumn();
+
+        if (!$idCustomer) {
+            $insCustomer = $this->db->prepare('INSERT INTO customers (nom, email) VALUES (:nom, :email)');
+            $insCustomer->execute(['nom' => $nom, 'email' => $email]);
+            $idCustomer = (int) $this->db->lastInsertId();
+        } else {
+            $updCustomer = $this->db->prepare('UPDATE customers SET nom = :nom WHERE idCustomer = :id');
+            $updCustomer->execute(['nom' => $nom, 'id' => (int) $idCustomer]);
+            $idCustomer = (int) $idCustomer;
+        }
+
+        $dateSql = str_replace('T', ' ', $date);
+        if (strlen($dateSql) === 16) {
+            $dateSql .= ':00';
+        }
+
+        $insOrder = $this->db->prepare('INSERT INTO orders (date, idCustomer, statut) VALUES (:date, :idCustomer, :statut)');
+        $insOrder->execute([
+            'date' => $dateSql,
+            'idCustomer' => $idCustomer,
+            'statut' => 'en attente',
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function addOrderLine(int $idOrder, int $idProduct, int $qte): void
+    {
+        $stmt = $this->db->prepare('INSERT INTO order_lines (idOrder, idProduct, qte) VALUES (:idOrder, :idProduct, :qte)');
+        $stmt->execute([
+            'idOrder' => $idOrder,
+            'idProduct' => $idProduct,
+            'qte' => $qte,
+        ]);
+    }
+
+    public function getProducts(): array
+    {
+        return $this->db->query('SELECT idProduct, produit FROM products ORDER BY produit ASC')->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
