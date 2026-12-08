@@ -1,0 +1,157 @@
+<?php
+
+class AdminModel
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    public function getEmployees(): array
+    {
+        $stmt = $this->db->query(
+            "SELECT idUser AS id, nom, prenom, email, role, salaire AS salary, photo
+             FROM users
+             WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
+               AND COALESCE(actif, 1) = 1
+             ORDER BY role ASC, nom ASC, prenom ASC"
+        );
+        $employees = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($employees as &$employee) {
+            $employee['name'] = trim(($employee['prenom'] ?? '') . ' ' . ($employee['nom'] ?? ''));
+            $employee['role_label'] = in_array(strtolower((string) $employee['role']), ['gestionnaire', 'manager'], true)
+                ? 'Gestionnaire'
+                : 'Employé';
+            $employee['salary_label'] = $employee['salary'] === null
+                ? 'Non renseigné'
+                : number_format((float) $employee['salary'], 0, ',', ' ') . ' Ar';
+        }
+        unset($employee);
+
+        return $employees;
+    }
+
+    public function getEmployee(int $id): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT idUser AS id, nom, prenom, email, role, salaire AS salary, telephone, photo
+             FROM users
+             WHERE idUser = :id AND LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
+               AND COALESCE(actif, 1) = 1
+             LIMIT 1"
+        );
+        $stmt->execute(['id' => $id]);
+        $employee = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$employee) {
+            return null;
+        }
+
+        $employee['name'] = trim(($employee['prenom'] ?? '') . ' ' . ($employee['nom'] ?? ''));
+        $employee['role_label'] = in_array(strtolower((string) $employee['role']), ['gestionnaire', 'manager'], true)
+            ? 'Gestionnaire'
+            : 'Employé';
+        $employee['salary_label'] = $employee['salary'] === null
+            ? 'Non renseigné'
+            : number_format((float) $employee['salary'], 0, ',', ' ') . ' Ar';
+
+        return $employee;
+    }
+
+    public function getDashboardStats(): array
+    {
+        $sales = $this->db->query(
+            "SELECT COALESCE(SUM(ol.qte * p.prix), 0)
+             FROM order_lines ol
+             INNER JOIN orders o ON o.idOrder = ol.idOrder
+             INNER JOIN products p ON p.idProduct = ol.idProduct
+             WHERE strftime('%Y-%m', o.date) = strftime('%Y-%m', 'now')
+               AND LOWER(o.statut) NOT IN ('annulee', 'annulée', 'annule', 'annulé')"
+        )->fetchColumn();
+        $orders = $this->db->query('SELECT COUNT(*) FROM orders')->fetchColumn();
+        $employees = $this->db->query(
+            "SELECT COUNT(*) FROM users WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager') AND COALESCE(actif, 1) = 1"
+        )->fetchColumn();
+        $products = $this->db->query('SELECT COUNT(*) FROM products')->fetchColumn();
+
+        return [
+            'monthly_sales' => (float) $sales,
+            'orders' => (int) $orders,
+            'employees' => (int) $employees,
+            'products' => (int) $products,
+        ];
+    }
+
+    public function getRecentOrders(int $limit = 8): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT o.idOrder AS id, o.date, o.statut AS status,
+                    COALESCE(c.nom, c.email, \'Client inconnu\') AS customer
+             FROM orders o
+             LEFT JOIN customers c ON c.idCustomer = o.idCustomer
+             ORDER BY o.idOrder DESC LIMIT :limit'
+        );
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function employeeEmailExists(string $email): bool
+    {
+        $stmt = $this->db->prepare('SELECT 1 FROM users WHERE LOWER(email) = LOWER(:email) LIMIT 1');
+        $stmt->execute(['email' => $email]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function createEmployee(array $data): int
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO users (nom, prenom, email, telephone, password, role, salaire, actif)
+             VALUES (:nom, :prenom, :email, :telephone, :password, :role, :salaire, 1)'
+        );
+        $stmt->execute([
+            'nom' => $data['nom'],
+            'prenom' => $data['prenom'],
+            'email' => $data['email'],
+            'telephone' => $data['telephone'] !== '' ? $data['telephone'] : null,
+            'password' => password_hash($data['password'], PASSWORD_DEFAULT),
+            'role' => $data['role'],
+            'salaire' => $data['salaire'],
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function deleteEmployee(int $id): string
+    {
+        $employee = $this->db->prepare(
+            "SELECT idUser, role FROM users
+             WHERE idUser = :id AND COALESCE(actif, 1) = 1
+               AND LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')"
+        );
+        $employee->execute(['id' => $id]);
+        $target = $employee->fetch(PDO::FETCH_ASSOC);
+        if (!$target) {
+            return 'not_found';
+        }
+
+        $isManager = in_array(strtolower((string) $target['role']), ['gestionnaire', 'manager'], true);
+        $roles = $isManager ? ['gestionnaire', 'manager'] : ['utilisateur', 'employe', 'employé', 'employee'];
+        $placeholders = implode(',', array_fill(0, count($roles), '?'));
+        $count = $this->db->prepare(
+            "SELECT COUNT(*) FROM users WHERE COALESCE(actif, 1) = 1 AND LOWER(role) IN ($placeholders)"
+        );
+        $count->execute($roles);
+        if ((int) $count->fetchColumn() <= 1) {
+            return 'last_in_role';
+        }
+
+        $delete = $this->db->prepare('DELETE FROM users WHERE idUser = :id AND COALESCE(actif, 1) = 1');
+        $delete->execute(['id' => $id]);
+
+        return $delete->rowCount() > 0 ? 'deleted' : 'not_found';
+    }
+}

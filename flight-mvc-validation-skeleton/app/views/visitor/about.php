@@ -1,7 +1,8 @@
-<?php $title='À propos'; $active='À propos'; $role='Espace client'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
+<?php $title='À propos'; $active='À propos'; $role='Espace client'; $nav=[['Accueil','/'],['Catégories','/produits'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Collections','/collections'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -99,11 +100,31 @@ button,.button {
 }
 .search {
     flex:1;
+    display:flex;
+    align-items:center;
+    gap:10px;
     background:white;
     border:1px solid var(--line);
     padding:13px 16px;
     border-radius:14px;
     color:#8892a5
+}
+.search-input {
+    flex:1;
+    min-width:0;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:var(--ink);
+    font:inherit
+}
+.search-submit {
+    border:0;
+    background:transparent;
+    color:var(--purple);
+    padding:0;
+    cursor:pointer;
+    font-size:18px
 }
 .profile {
     font-weight:600
@@ -415,8 +436,12 @@ th {
 </aside>
 <main class="main">
 <header class="top">
-<div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<form class="search" method="get" action="/produits" role="search">
+<span aria-hidden="true">⌕</span>
+<input class="search-input" type="search" name="q" value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit par nom…" aria-label="Rechercher un produit">
+<button class="search-submit" type="submit" aria-label="Lancer la recherche">→</button>
+</form>
+<span class="profile">♡ &nbsp; <a href="/panier">🛒 <?= array_sum($_SESSION['cart'] ?? []) ?></a> &nbsp; Bonjour !</span>
 </header>
 <section class="view-content">
 <section class="hero">
@@ -436,7 +461,6 @@ th {
 <span class="chip">Créativité pour tous</span>
 </div>
 </section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

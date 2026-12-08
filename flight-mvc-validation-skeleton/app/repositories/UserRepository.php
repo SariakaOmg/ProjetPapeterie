@@ -11,8 +11,8 @@ class UserRepository {
 
   public function create($nom, $prenom, $email, $hash, $telephone) {
     $st = $this->pdo->prepare("
-      INSERT INTO users(nom, prenom, email, password_hash, telephone)
-      VALUES(?,?,?,?,?)
+      INSERT INTO users(nom, prenom, email, password, telephone, role)
+      VALUES(?,?,?,?,?, 'client')
     ");
     $st->execute([(string)$nom, (string)$prenom, (string)$email, (string)$hash, (string)$telephone]);
     return $this->pdo->lastInsertId();

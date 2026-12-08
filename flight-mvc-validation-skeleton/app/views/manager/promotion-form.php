@@ -2,6 +2,7 @@
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,16 +412,17 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <h1>Créer une promotion</h1>
 <p class="sub">Définissez une offre et sa période de validité.</p>
+<?php if (isset($_GET['created'])): ?><p class="notice">La promotion a été enregistrée et reliée au produit.</p><?php endif; ?>
 <section class="panel">
 <form method="post" action="/manager/promotions">
 <div class="form-grid">
@@ -428,11 +430,29 @@ th {
 <label>Nom de la promotion</label>
 <input name="name" placeholder="Semaine de la rentrée" required>
 </div>
+<div class="field">
+<label>Type de remise</label>
+<select name="type_remise" required>
+<option value="pourcentage">Pourcentage</option>
+<option value="montant">Montant fixe</option>
+</select>
+</div>
+<div class="field">
+<label>Valeur de la remise</label>
+<input type="number" name="valeur" min="0.01" step="0.01" required>
+</div>
 <div class="field full">
 <label>Produit concerné</label>
 <select name="product_id">
-<option>Choisir un produit</option>
+<option value="">Choisir un produit</option>
+<?php foreach (($products ?? []) as $product): ?>
+<option value="<?= (int) $product['id'] ?>"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></option>
+<?php endforeach; ?>
 </select>
+</div>
+<div class="field full">
+<label>Description</label>
+<textarea name="description"></textarea>
 </div>
 <div class="field">
 <label>Date de début</label>
@@ -446,7 +466,6 @@ th {
 <button class="button" style="margin-top:18px">Enregistrer la promotion</button>
 </form>
 </section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

@@ -1,7 +1,8 @@
-<?php $title='Détail employé'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Commandes','/admin/orders'],['Rapports','/admin/reports'],['Paramètres','/admin/settings']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Détail employé'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,59 +412,41 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <a class="muted" href="/admin/employees">← Retour à l’équipe</a>
 <div class="detail" style="margin-top:18px">
-<div class="detail-art">👩🏽‍💼</div>
+<div class="detail-art">
+<?php if (!empty($employee['photo'])): ?>
+<img src="/<?= htmlspecialchars(ltrim($employee['photo'], '/'), ENT_QUOTES, 'UTF-8') ?>" alt="Photo de <?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>" style="max-width:100%;max-height:100%;object-fit:cover">
+<?php else: ?>👤<?php endif; ?>
+</div>
 <section class="panel">
-<span class="badge">GESTIONNAIRE</span>
+<span class="badge"><?= htmlspecialchars($employee['role_label'], ENT_QUOTES, 'UTF-8') ?></span>
 <h1>
-<?= htmlspecialchars($employee['name'] ?? 'Aina Rakoto') ?>
+<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>
 </h1>
+<?php if (($_GET['error'] ?? '') === 'last_in_role'): ?><p class="notice">Impossible de supprimer ce compte : c’est le dernier membre actif de ce rôle.</p><?php endif; ?>
 <p class="muted">
-<?= htmlspecialchars($employee['email'] ?? 'aina@papier.mg') ?>
+<?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>
 </p>
-<p>Statut : <span class="status">Actif</span>
-</p>
+<?php if (!empty($employee['telephone'])): ?><p>Téléphone : <?= htmlspecialchars($employee['telephone'], ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 <hr>
-<h2>Rémunération</h2>
-<p>Salaire mensuel : <strong>
-<?= htmlspecialchars($employee['salary'] ?? '850 000 Ar') ?>
-</strong>
-</p>
-<form method="post" action="/admin/employees/salary">
-<div class="form-grid">
-<div class="field">
-<label>Montant (Ar)</label>
-<input type="number" name="amount" min="1">
-</div>
-<div class="field">
-<label>Action</label>
-<select name="action">
-<option value="increase">Augmenter</option>
-<option value="decrease">Diminuer</option>
-</select>
-</div>
-</div>
-<button class="button" style="margin-top:12px">Mettre à jour le salaire</button>
-</form>
-<hr>
-<div class="notice">Avant de désactiver un compte, vérifiez qu’un autre membre assure ce rôle.</div>
+<div class="notice">La suppression est définitive. Le dernier membre actif de ce rôle ne peut pas être supprimé.</div>
 <form method="post" action="/admin/employees/delete">
+<input type="hidden" name="employee_id" value="<?= (int) $employee['id'] ?>">
 <label>
-<input type="checkbox" required> Je confirme la désactivation de ce compte.</label>
-<button class="button" style="background:#b33c55;margin-left:12px">Désactiver le compte</button>
+<input type="checkbox" name="confirm" value="1" required> Je confirme la suppression de ce compte.</label>
+<button class="button" type="submit" style="background:#b33c55;margin-left:12px">Supprimer le compte</button>
 </form>
 </section>
 </div>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

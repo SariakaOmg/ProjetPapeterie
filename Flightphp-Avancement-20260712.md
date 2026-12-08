@@ -43,6 +43,7 @@
 
 **Répartition du travail pour cette étape :** …
 - conception de base [ ETU004264 et ETU004067 ]
+
 - Controller:
     - User Controller : [ ETU004264 ]
     - User Model : [ ETU004264 ]
@@ -50,11 +51,11 @@
     - Order Model : [ ETU004264 ]
     - Order Controller : [ ETU004264 ]
     
-- Mise en place de l'architecture de page (userflow) [ ETU004067 ]
+- Recherche de tous les pages qu'on a besoin et Mise en place de l'architecture de ces pages (userflow) [ ETU004067 ]
 - Maquette de chaque page dans le views [ ETU004067 ]
-- Creattion des pages : [ ETU004067 ]
-    - css
-    - php 
+- Codage des pages / lier avec les controllers les donnees affichees : [ ETU004067 ]
+- Protection des pages selon le rôle : [ ETU004067 ]
+- Contrôle des droits sur chaque route : [ ETU004067 ]
 
 **Difficultés rencontrées :** 
     - Connexion a la base
