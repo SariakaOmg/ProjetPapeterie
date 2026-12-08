@@ -1,0 +1,4 @@
+sqlite3 database/papeterie.sqlite < database/schema.sql
+
+
+

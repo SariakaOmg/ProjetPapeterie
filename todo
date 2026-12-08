@@ -1,0 +1,6 @@
+User: id, nom, email, password, role(utilisateur, gestionnaire,admin)
+Customer: nom,email
+Category: id, cat
+Product: id, produit, idCat, image,description, prix, stock
+Order(commande): id, date, idCustomer, statut(en attente, validee,...)
+OrderLine: id, idOrder, idProduct, qte
