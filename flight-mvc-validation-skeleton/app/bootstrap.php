@@ -12,6 +12,25 @@ Flight::register('db', 'PDO', [
     ],
 ], function ($pdo) {
     $pdo->exec('PRAGMA foreign_keys = ON;');
+
+    $userColumns = $pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    $requiredColumns = [
+        'prenom' => 'TEXT',
+        'telephone' => 'TEXT',
+        'salaire' => 'REAL',
+        'photo' => 'TEXT',
+    ];
+
+    foreach ($requiredColumns as $column => $type) {
+        if (!in_array($column, $userColumns, true)) {
+            $pdo->exec('ALTER TABLE users ADD COLUMN ' . $column . ' ' . $type);
+        }
+    }
+
+    $productColumns = $pdo->query('PRAGMA table_info(products)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('reference', $productColumns, true)) {
+        $pdo->exec('ALTER TABLE products ADD COLUMN reference TEXT');
+    }
 });
 
 Flight::set('flight.views.path', __DIR__ . '/views');

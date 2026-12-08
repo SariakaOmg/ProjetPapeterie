@@ -32,6 +32,31 @@ class OrderModel
         return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
     }
 
+    public function getSalesYears(): array
+    {
+        $stmt = $this->db->query("SELECT DISTINCT CAST(strftime('%Y', date) AS INTEGER) AS year FROM orders WHERE date IS NOT NULL ORDER BY year DESC");
+
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    public function getAnnualProductSales(int $year): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT p.idProduct, p.produit, COALESCE(SUM(ol.qte), 0) AS units_sold,
+                    COALESCE(SUM(ol.qte * p.prix), 0) AS revenue
+             FROM orders o
+             INNER JOIN order_lines ol ON ol.idOrder = o.idOrder
+             INNER JOIN products p ON p.idProduct = ol.idProduct
+             WHERE strftime('%Y', o.date) = :year
+               AND LOWER(o.statut) NOT IN ('annulee', 'annulée', 'annule', 'annulé')
+             GROUP BY p.idProduct, p.produit
+             ORDER BY units_sold DESC, p.produit ASC"
+        );
+        $stmt->execute(['year' => (string) $year]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getOrderById(int $idOrder): ?array
     {
         $sql = '

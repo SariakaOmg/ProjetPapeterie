@@ -1,7 +1,8 @@
-<?php $title='Accueil'; $active='Accueil'; $role='Espace client'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Accueil'; $active='Accueil'; $role='Espace client'; $nav=[['Accueil','/'],['Catégories','/produits'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Collections','/collections'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -99,11 +100,31 @@ button,.button {
 }
 .search {
     flex:1;
+    display:flex;
+    align-items:center;
+    gap:10px;
     background:white;
     border:1px solid var(--line);
     padding:13px 16px;
     border-radius:14px;
     color:#8892a5
+}
+.search-input {
+    flex:1;
+    min-width:0;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:var(--ink);
+    font:inherit
+}
+.search-submit {
+    border:0;
+    background:transparent;
+    color:var(--purple);
+    padding:0;
+    cursor:pointer;
+    font-size:18px
 }
 .profile {
     font-weight:600
@@ -415,8 +436,12 @@ th {
 </aside>
 <main class="main">
 <header class="top">
-<div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<form class="search" method="get" action="/produits" role="search">
+<span aria-hidden="true">⌕</span>
+<input class="search-input" type="search" name="q" value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit par nom…" aria-label="Rechercher un produit">
+<button class="search-submit" type="submit" aria-label="Lancer la recherche">→</button>
+</form>
+<span class="profile">♡ &nbsp; <a href="/panier">🛒 <?= array_sum($_SESSION['cart'] ?? []) ?></a> &nbsp; Bonjour !</span>
 </header>
 <section class="view-content">
 <section class="hero">
@@ -426,25 +451,22 @@ th {
 <span class="script">mille possibles.</span>
 </h1>
 <p>Planifier · Créer · Apprendre</p>
-<a class="button" href="/produits">Découvrir la boutique →</a> &nbsp; <a class="button light" href="/about">Notre histoire</a>
+<a class="button" href="/produits">Découvrir la boutique →</a> &nbsp; <a class="button outline" href="/about">Notre histoire</a>
 </div>
 <div class="hero-art">✏️ 📚 🌿</div>
 </section>
 <form class="toolbar" method="get" action="/produits">
-<input name="q" placeholder="Rechercher un produit par nom…">
 <select name="sort">
 <option value="date">Plus récents</option>
 <option value="price_asc">Prix croissant</option>
 <option value="price_desc">Prix décroissant</option>
 </select>
-<button>Rechercher</button>
+<button type="submit">Afficher les produits</button>
 </form>
 <div class="chips">
-<span class="chip">📓 Cahiers</span>
-<span class="chip">🖊️ Écriture</span>
-<span class="chip">🎨 Arts créatifs</span>
-<span class="chip">🗂️ Organisation</span>
-<span class="chip">🎁 Cadeaux</span>
+<?php foreach (($categories ?? []) as $category): ?>
+<a class="chip" href="/collections?category=<?= (int) $category['id'] ?>"><?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?></a>
+<?php endforeach; ?>
 </div>
 <section class="section">
 <div class="section-head">
@@ -452,23 +474,20 @@ th {
 <a class="link" href="/promotions">Tout voir →</a>
 </div>
 <div class="grid">
-<?php foreach(($products ?? [['name'=>'Set de feutres pastel','price'=>'12 000 Ar','icon'=>'🖍️','badge'=>'-20%'],['name'=>'Carnet à spirale','price'=>'8 500 Ar','icon'=>'📒','badge'=>'-15%'],['name'=>'Notes adhésives','price'=>'4 000 Ar','icon'=>'🗒️','badge'=>'-10%'],['name'=>'Pot à crayons','price'=>'15 000 Ar','icon'=>'🖊️','badge'=>'OFFRE']]) as $p): ?>
+<?php foreach (($promotions ?? []) as $p): ?>
 <article class="card">
-<span class="badge">
-<?= htmlspecialchars($p['badge'] ?? 'Nouveau') ?>
-</span>
-<div class="product-art">
-<?= $p['icon'] ?? '📚' ?>
-</div>
+<span class="badge"><?= htmlspecialchars($p['badge'] ?? 'Promotion', ENT_QUOTES, 'UTF-8') ?></span>
+<div class="product-art">📚</div>
 <div class="product-name">
-<?= htmlspecialchars($p['name']) ?>
+<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>
 </div>
 <div class="price">
-<?= htmlspecialchars($p['price']) ?>
+<?= number_format((float) $p['price'], 0, ',', ' ') ?> Ar
 </div>
-<a class="button light" href="/produits/detail/1">Voir le produit →</a>
+<a class="button light" href="/produits/detail/<?= (int) $p['id'] ?>">Voir le produit →</a>
 </article>
 <?php endforeach ?>
+<?php if (empty($promotions)): ?><p class="muted">Aucune promotion active pour le moment.</p><?php endif; ?>
 </div>
 </section>
 <section class="section">
@@ -477,18 +496,18 @@ th {
 <a class="link" href="/best-sellers">Tout voir →</a>
 </div>
 <div class="grid">
-<?php foreach(['Stylo plume élégant','Ruban correcteur','Bloc de notes coloré','Trousse en toile'] as $i=>$n): ?>
+<?php foreach (($bestSellers ?? []) as $p): ?>
 <article class="card">
-<div class="product-art">
-<?= ['🖋️','🧷','🗒️','👝'][$i] ?>
-</div>
+<div class="product-art">📚</div>
 <div class="product-name">
-<?= $n ?>
+<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>
 </div>
 <div class="price">
-<?= [18500,4200,6800,12500][$i] ?> Ar</div>
+<?= number_format((float) $p['price'], 0, ',', ' ') ?> Ar</div>
+<a class="button light" href="/produits/detail/<?= (int) $p['id'] ?>">Voir le produit →</a>
 </article>
 <?php endforeach ?>
+<?php if (empty($bestSellers)): ?><p class="muted">Aucune vente enregistrée pour le moment.</p><?php endif; ?>
 </div>
 </section>
 <section class="section">
@@ -497,25 +516,20 @@ th {
 <a class="link" href="/new-arrivals">Tout voir →</a>
 </div>
 <div class="grid">
-<?php foreach(['Agenda 2026','Crayons de couleur','Calendrier de bureau','Lampe de lecture'] as $i=>$n): ?>
+<?php foreach (($newProducts ?? []) as $p): ?>
 <article class="card">
-<div class="product-art">
-<?= ['📔','✏️','🗓️','💡'][$i] ?>
-</div>
+<div class="product-art">✏️</div>
 <div class="product-name">
-<?= $n ?>
+<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>
 </div>
 <div class="muted">Tout juste arrivé</div>
+<div class="price"><?= number_format((float) $p['price'], 0, ',', ' ') ?> Ar</div>
+<a class="button light" href="/produits/detail/<?= (int) $p['id'] ?>">Voir le produit →</a>
 </article>
 <?php endforeach ?>
+<?php if (empty($newProducts)): ?><p class="muted">Aucun produit enregistré pour le moment.</p><?php endif; ?>
 </div>
 </section>
-<section class="panel">
-<h2>Inscrivez-vous à notre communauté créative ✉</h2>
-<p class="muted">Nouveautés, idées et offres dans votre boîte mail.</p>
-<a class="button" href="/register">Créer mon compte →</a>
-</section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

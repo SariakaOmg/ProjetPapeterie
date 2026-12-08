@@ -1,0 +1,300 @@
+<?php
+
+class ProductModel
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    public function getCatalog(string $search = '', string $sort = 'date', ?int $categoryId = null): array
+    {
+        $orderBy = [
+            'date' => 'p.idProduct DESC',
+            'price_asc' => 'p.prix ASC, p.produit ASC',
+            'price_desc' => 'p.prix DESC, p.produit ASC',
+            'name' => 'p.produit ASC',
+        ][$sort] ?? 'p.idProduct DESC';
+
+        $where = [];
+        $params = [];
+        if ($search !== '') {
+            $where[] = '(p.produit LIKE :search OR p.description LIKE :search)';
+            $params['search'] = '%' . $search . '%';
+        }
+        if ($categoryId !== null && $categoryId > 0) {
+            $where[] = 'p.idCategory = :category';
+            $params['category'] = $categoryId;
+        }
+
+        $sql = $this->productSelect() .
+            ($where ? ' WHERE ' . implode(' AND ', $where) : '') .
+            ' ORDER BY ' . $orderBy;
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function getPromotionProducts(int $limit = 8): array
+    {
+        $sql = $this->productSelect() .
+            ' WHERE EXISTS (SELECT 1 FROM product_promotions pp
+                INNER JOIN promotions pr ON pr.idPromotion = pp.idPromotion
+                WHERE pp.idProduct = p.idProduct AND ' . $this->activePromotionCondition('pr') . ')' .
+            ' ORDER BY p.idProduct DESC LIMIT :limit';
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function getBestSellingProducts(int $limit = 8): array
+    {
+        $sql = $this->productSelect() . '
+            INNER JOIN order_lines ol ON ol.idProduct = p.idProduct
+            INNER JOIN orders o ON o.idOrder = ol.idOrder
+            WHERE LOWER(o.statut) NOT IN (\'annulee\', \'annulée\', \'annule\', \'annulé\')
+            GROUP BY p.idProduct
+            ORDER BY SUM(ol.qte) DESC, p.produit ASC
+            LIMIT :limit';
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function getNewestProducts(int $limit = 8): array
+    {
+        $stmt = $this->db->prepare($this->productSelect() . ' ORDER BY p.idProduct DESC LIMIT :limit');
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function getProduct(int $id): ?array
+    {
+        $stmt = $this->db->prepare($this->productSelect() . ' WHERE p.idProduct = :id LIMIT 1');
+        $stmt->execute(['id' => $id]);
+        $rows = $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
+
+        return $rows[0] ?? null;
+    }
+
+    public function getProductByReference(string $reference): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT idProduct FROM products
+             WHERE reference = :reference
+                OR (reference IS NULL AND 'PAP-' || printf('%04d', idProduct) = :legacy_reference)
+             LIMIT 1"
+        );
+        $stmt->execute([
+            'reference' => $reference,
+            'legacy_reference' => $reference,
+        ]);
+        $id = $stmt->fetchColumn();
+
+        return $id ? $this->getProduct((int) $id) : null;
+    }
+
+    public function createProduct(array $data): int
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'INSERT INTO products (reference, produit, idCategory, description, image, prix, stock)
+                 VALUES (:reference, :name, :category, :description, :image, :price, :stock)'
+            );
+            $stmt->execute([
+                'reference' => $data['reference'],
+                'name' => $data['name'],
+                'category' => $data['category_id'] ?: null,
+                'description' => $data['description'],
+                'image' => $data['image'] ?: null,
+                'price' => $data['price'],
+                'stock' => $data['stock'],
+            ]);
+            $productId = (int) $this->db->lastInsertId();
+
+            if (!empty($data['collection_id'])) {
+                $link = $this->db->prepare(
+                    'INSERT INTO product_collections (idProduct, idCollection) VALUES (:product, :collection)'
+                );
+                $link->execute([
+                    'product' => $productId,
+                    'collection' => (int) $data['collection_id'],
+                ]);
+            }
+
+            $this->db->commit();
+            return $productId;
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+    }
+
+    public function referenceExists(string $reference): bool
+    {
+        $stmt = $this->db->prepare(
+            "SELECT 1 FROM products
+             WHERE reference = :reference
+                OR (reference IS NULL AND 'PAP-' || printf('%04d', idProduct) = :legacy_reference)
+             LIMIT 1"
+        );
+        $stmt->execute(['reference' => $reference, 'legacy_reference' => $reference]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function createCollection(array $data): int
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO collections (nom, description, date_debut, date_fin)
+             VALUES (:name, :description, :start, :end)'
+        );
+        $stmt->execute([
+            'name' => $data['name'],
+            'description' => $data['description'] ?: null,
+            'start' => $data['start_date'] ?: null,
+            'end' => $data['end_date'] ?: null,
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function createPromotion(array $data): int
+    {
+        $this->db->beginTransaction();
+        try {
+            $promotion = $this->db->prepare(
+                'INSERT INTO promotions (titre, description, type_remise, valeur, date_debut, date_fin, actif)
+                 VALUES (:title, :description, :type, :value, :start, :end, 1)'
+            );
+            $promotion->execute([
+                'title' => $data['name'],
+                'description' => $data['description'] ?: null,
+                'type' => $data['type'],
+                'value' => $data['value'],
+                'start' => $data['start_date'],
+                'end' => $data['end_date'],
+            ]);
+            $promotionId = (int) $this->db->lastInsertId();
+
+            $link = $this->db->prepare(
+                'INSERT INTO product_promotions (idProduct, idPromotion) VALUES (:product, :promotion)'
+            );
+            $link->execute([
+                'product' => (int) $data['product_id'],
+                'promotion' => $promotionId,
+            ]);
+
+            $this->db->commit();
+            return $promotionId;
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+    }
+
+    public function addToStock(int $id, int $quantity): bool
+    {
+        if ($id <= 0 || $quantity <= 0) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE products SET stock = COALESCE(stock, 0) + :quantity WHERE idProduct = :id'
+        );
+        $stmt->execute([
+            'quantity' => $quantity,
+            'id' => $id,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public function getStockProducts(): array
+    {
+        $products = $this->getCatalog('', 'name');
+        foreach ($products as &$product) {
+            $product['reference'] = $product['reference'] ?: 'PAP-' . str_pad((string) $product['id'], 4, '0', STR_PAD_LEFT);
+            $product['state'] = (int) $product['stock'] <= 0
+                ? 'Terminé'
+                : ((int) $product['stock'] <= 5 ? 'Presque terminé' : 'Encore disponible');
+            $product['tag'] = $product['promo_label'] ?? '—';
+        }
+        unset($product);
+
+        return $products;
+    }
+
+    public function getCategories(): array
+    {
+        return $this->db->query('SELECT idCategory AS id, cat AS name FROM categories ORDER BY cat ASC')->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getCollections(): array
+    {
+        return $this->db->query('SELECT idCollection AS id, nom AS name, description, date_debut, date_fin FROM collections ORDER BY nom ASC')->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private function productSelect(): string
+    {
+        return 'SELECT p.idProduct AS id,
+                       COALESCE(NULLIF(p.reference, \'\'), \'PAP-\' || printf(\'%04d\', p.idProduct)) AS reference,
+                       p.produit AS name, p.description, p.image,
+                       p.prix AS price, p.stock, c.cat AS category,
+                       (SELECT pr.valeur FROM product_promotions pp
+                        INNER JOIN promotions pr ON pr.idPromotion = pp.idPromotion
+                        WHERE pp.idProduct = p.idProduct AND ' . $this->activePromotionCondition('pr') . '
+                        ORDER BY pr.valeur DESC LIMIT 1) AS promo_value,
+                       (SELECT pr.type_remise FROM product_promotions pp
+                        INNER JOIN promotions pr ON pr.idPromotion = pp.idPromotion
+                        WHERE pp.idProduct = p.idProduct AND ' . $this->activePromotionCondition('pr') . '
+                        ORDER BY pr.valeur DESC LIMIT 1) AS promo_type
+                FROM products p
+                LEFT JOIN categories c ON c.idCategory = p.idCategory';
+    }
+
+    private function activePromotionCondition(string $alias): string
+    {
+        return $alias . ".actif = 1
+            AND (" . $alias . ".date_debut IS NULL OR date(" . $alias . ".date_debut) <= date('now'))
+            AND (" . $alias . ".date_fin IS NULL OR date(" . $alias . ".date_fin) >= date('now'))";
+    }
+
+    private function applyDiscounts(array $products): array
+    {
+        foreach ($products as &$product) {
+            $product['price'] = (float) $product['price'];
+            $product['stock'] = (int) $product['stock'];
+            if (empty($product['image']) || !is_file(__DIR__ . '/../../public/' . ltrim($product['image'], '/'))) {
+                $product['image'] = null;
+            }
+            $value = isset($product['promo_value']) ? (float) $product['promo_value'] : 0;
+            if ($value <= 0) {
+                continue;
+            }
+
+            $product['old_price'] = $product['price'];
+            $discount = $product['promo_type'] === 'montant'
+                ? $value
+                : $product['price'] * min($value, 100) / 100;
+            $product['price'] = max(0, $product['price'] - $discount);
+            $product['promo_label'] = $product['promo_type'] === 'montant'
+                ? '-' . number_format($value, 0, ',', ' ') . ' Ar'
+                : '-' . rtrim(rtrim(number_format($value, 2, ',', ' '), '0'), ',') . '%';
+            $product['badge'] = $product['promo_label'];
+        }
+        unset($product);
+
+        return $products;
+    }
+}

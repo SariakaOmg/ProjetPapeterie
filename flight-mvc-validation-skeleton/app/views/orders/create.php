@@ -1,7 +1,8 @@
-<?php $title='Nouvelle commande'; $active='Mes commandes'; $role='Espace client'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Nouvelle commande'; $active='Mes commandes'; $role='Espace employé'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,12 +412,12 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <h1>Créer une commande</h1>
@@ -476,7 +477,6 @@ th {
 <?php endif; ?>
 </section>
 </section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

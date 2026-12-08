@@ -1,7 +1,8 @@
-<?php $title='Détail produit'; $active='Produits'; $role='Espace client'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Détail produit'; $active='Catégories'; $role='Espace client'; $nav=[['Accueil','/'],['Catégories','/produits'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Collections','/collections'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -99,11 +100,31 @@ button,.button {
 }
 .search {
     flex:1;
+    display:flex;
+    align-items:center;
+    gap:10px;
     background:white;
     border:1px solid var(--line);
     padding:13px 16px;
     border-radius:14px;
     color:#8892a5
+}
+.search-input {
+    flex:1;
+    min-width:0;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:var(--ink);
+    font:inherit
+}
+.search-submit {
+    border:0;
+    background:transparent;
+    color:var(--purple);
+    padding:0;
+    cursor:pointer;
+    font-size:18px
 }
 .profile {
     font-weight:600
@@ -415,45 +436,45 @@ th {
 </aside>
 <main class="main">
 <header class="top">
-<div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<form class="search" method="get" action="/produits" role="search">
+<span aria-hidden="true">⌕</span>
+<input class="search-input" type="search" name="q" value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit par nom…" aria-label="Rechercher un produit">
+<button class="search-submit" type="submit" aria-label="Lancer la recherche">→</button>
+</form>
+<span class="profile">♡ &nbsp; <a href="/panier">🛒 <?= array_sum($_SESSION['cart'] ?? []) ?></a> &nbsp; Bonjour !</span>
 </header>
 <section class="view-content">
 <p class="muted">
 <a href="/">Accueil</a> / <a href="/produits">Produits</a> / Détail</p>
 <div class="detail">
 <div class="detail-art">
-<?= htmlspecialchars($product['icon'] ?? '📒') ?>
+<?php if (!empty($product['image'])): ?>
+<img src="/<?= htmlspecialchars(ltrim($product['image'], '/'), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>" style="max-width:100%;max-height:100%;object-fit:contain">
+<?php else: ?>📚<?php endif; ?>
 </div>
 <section>
 <span class="badge">NOUVEAUTÉ</span>
 <h1>
-<?= htmlspecialchars($product['name'] ?? 'Carnet à spirale A5') ?>
+<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>
 </h1>
-<p class="muted">Référence : <?= htmlspecialchars($product['reference'] ?? 'PAP-042') ?>
+<p class="muted">Référence : <?= htmlspecialchars($product['reference'], ENT_QUOTES, 'UTF-8') ?>
 </p>
 <h2 class="price">
-<?= htmlspecialchars($product['price'] ?? '8 500 Ar') ?>
+<?= number_format((float) $product['price'], 0, ',', ' ') ?> Ar
 </h2>
 <p>
-<?= htmlspecialchars($product['description'] ?? 'Un carnet élégant pour noter chaque idée, chaque jour.') ?>
+<?= htmlspecialchars($product['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>
 </p>
 <p>
-<span class="status">En stock · <?= (int)($product['stock'] ?? 24) ?> restants</span>
+<span class="status <?= (int) $product['stock'] <= 0 ? 'off' : '' ?>"><?= (int) $product['stock'] > 0 ? 'En stock · ' . (int) $product['stock'] . ' restants' : 'Épuisé' ?></span>
 </p>
-<p class="muted">Quantité minimale de vente : <?= (int)($product['minimum'] ?? 1) ?>
+<p class="muted">Catégorie : <?= htmlspecialchars($product['category'] ?? 'Non classé', ENT_QUOTES, 'UTF-8') ?>
 </p>
-<form method="post" action="/cart/add">
-<input type="hidden" name="product_id" value="<?= (int)($product['id'] ?? 1) ?>">
-<div class="field" style="max-width:160px">
-<label>Quantité</label>
-<input type="number" name="quantity" min="1" value="1">
-</div>
-<button class="button" style="margin-top:15px">Ajouter au panier →</button>
-</form>
+<?php if (isset($_GET['added']) && (int) $_GET['added'] > 0): ?>
+<p class="notice"><?= (int) $_GET['added'] ?> article(s) ajouté(s) au panier. <a class="link" href="/panier">Voir le panier</a></p>
+<?php endif; ?>
 </section>
 </div>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

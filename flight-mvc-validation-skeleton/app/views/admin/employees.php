@@ -1,7 +1,8 @@
-<?php $title='Équipe'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Commandes','/admin/orders'],['Rapports','/admin/reports'],['Paramètres','/admin/settings']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Équipe'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,12 +412,12 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <div class="section-head">
@@ -442,40 +443,36 @@ th {
 <th>E-mail</th>
 <th>Rôle</th>
 <th>Salaire mensuel</th>
-<th>Statut</th>
 <th>
 </th>
 </tr>
 </thead>
 <tbody>
-<?php foreach(($employees ?? [['name'=>'Aina Rakoto','email'=>'aina@papier.mg','role'=>'Gestionnaire','salary'=>'850 000 Ar'],['name'=>'Miora Randria','email'=>'miora@papier.mg','role'=>'Employé','salary'=>'520 000 Ar'],['name'=>'Tovo Andriam','email'=>'tovo@papier.mg','role'=>'Employé','salary'=>'520 000 Ar']]) as $employee): ?>
+<?php foreach (($employees ?? []) as $employee): ?>
 <tr>
 <td>
-<?= htmlspecialchars($employee['name']) ?>
+<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>
 </td>
 <td>
-<?= htmlspecialchars($employee['email']) ?>
+<?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>
 </td>
 <td>
 <span class="badge">
-<?= htmlspecialchars($employee['role']) ?>
+<?= htmlspecialchars($employee['role_label'], ENT_QUOTES, 'UTF-8') ?>
 </span>
 </td>
 <td>
-<?= htmlspecialchars($employee['salary']) ?>
+<?= htmlspecialchars($employee['salary_label'], ENT_QUOTES, 'UTF-8') ?>
 </td>
 <td>
-<span class="status">Actif</span>
-</td>
-<td>
-<a class="link" href="/admin/employees/1">Détail →</a>
+<a class="link" href="/admin/employees/<?= (int) $employee['id'] ?>">Détail →</a>
 </td>
 </tr>
 <?php endforeach ?>
+<?php if (empty($employees)): ?><tr><td colspan="5" class="muted">Aucun membre du personnel enregistré.</td></tr><?php endif; ?>
 </tbody>
 </table>
 </section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

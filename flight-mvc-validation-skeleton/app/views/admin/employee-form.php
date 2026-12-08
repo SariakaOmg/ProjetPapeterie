@@ -1,7 +1,8 @@
-<?php $title='Ajouter un membre'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Commandes','/admin/orders'],['Rapports','/admin/reports'],['Paramètres','/admin/settings']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Ajouter un membre'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,12 +412,12 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <h1>Créer un compte employé</h1>
@@ -443,8 +444,8 @@ th {
 <div class="field">
 <label>Rôle</label>
 <select name="role">
-<option>Employé</option>
-<option>Gestionnaire</option>
+<option value="employe">Employé</option>
+<option value="gestionnaire">Gestionnaire</option>
 </select>
 </div>
 <div class="field">
@@ -459,7 +460,6 @@ th {
 <button class="button" style="margin-top:18px">Créer le compte</button>
 </form>
 </section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

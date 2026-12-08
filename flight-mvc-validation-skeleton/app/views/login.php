@@ -407,7 +407,10 @@ th {
 </section>
 <section class="auth-form">
 <h1>Connexion</h1>
-<p class="sub">Connectez-vous pour retrouver vos commandes.</p>
+<p class="sub">Connectez-vous avec le compte fourni par votre administration.</p>
+<?php if (!empty($error)): ?>
+<p class="notice" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+<?php endif; ?>
 <form method="post" action="/login">
 <div class="field">
 <label for="email">Adresse e-mail</label>
@@ -417,22 +420,11 @@ th {
 <label for="password">Mot de passe</label>
 <input id="password" name="password" type="password" placeholder="••••••••" required>
 </div>
-<div style="text-align:right">
-<a class="link" href="/forgot-password">Mot de passe oublié ?</a>
-</div>
 <div class="actions">
 <button class="button" type="submit" style="width:100%">Se connecter →</button>
 </div>
 </form>
-<p class="muted">Pas encore de compte ? <a class="link" href="/register">Créer un compte</a>
-</p>
-<hr>
-<p class="muted">Accès du personnel</p>
-<div class="actions">
-<a class="button light" href="/login?role=admin">Admin</a>
-<a class="button light" href="/login?role=employee">Employé</a>
-<a class="button light" href="/login?role=manager">Gestionnaire</a>
-</div>
+<p class="muted">Vous visitez la boutique ? <a class="link" href="/">Retour à l’accueil visiteur</a></p>
 </section>
 </div>
 </body>

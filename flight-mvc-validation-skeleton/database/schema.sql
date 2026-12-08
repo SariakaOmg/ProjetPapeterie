@@ -4,9 +4,13 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS users (
     idUser INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT,
+    prenom TEXT,
     email TEXT,
     password TEXT,
-    role TEXT DEFAULT 'utilisateur'
+    role TEXT DEFAULT 'utilisateur',
+    telephone TEXT,
+    salaire REAL,
+    photo TEXT
 );
 
 -- 2. Customer
@@ -25,6 +29,7 @@ CREATE TABLE IF NOT EXISTS categories (
 -- 4. Product
 CREATE TABLE IF NOT EXISTS products (
     idProduct INTEGER PRIMARY KEY AUTOINCREMENT,
+    reference TEXT UNIQUE,
     produit TEXT,
     idCategory INTEGER,
     description TEXT,

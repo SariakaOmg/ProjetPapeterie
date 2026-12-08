@@ -12,7 +12,7 @@ class UserModel
     public function getUserByEmail(string $email): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT idUser, nom, email, password, role FROM users WHERE email = :email LIMIT 1'
+            'SELECT idUser, nom, prenom, email, telephone, password, role FROM users WHERE email = :email LIMIT 1'
         );
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);

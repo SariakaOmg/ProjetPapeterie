@@ -2,6 +2,7 @@
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,12 +412,12 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <h1>Nouveau produit</h1>
@@ -441,14 +442,21 @@ th {
 <input type="number" name="stock" min="0" required>
 </div>
 <div class="field">
-<label>Quantité minimale de vente</label>
-<input type="number" name="minimum" min="1" value="1">
+<label>Catégorie</label>
+<select name="category">
+<option value="">Choisir une catégorie</option>
+<?php foreach (($categories ?? []) as $category): ?>
+<option value="<?= (int) $category['id'] ?>"><?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?></option>
+<?php endforeach; ?>
+</select>
 </div>
 <div class="field">
 <label>Collection</label>
 <select name="collection">
-<option>Choisir une collection</option>
-<option>Rentrée créative</option>
+<option value="">Choisir une collection</option>
+<?php foreach (($collections ?? []) as $collection): ?>
+<option value="<?= (int) $collection['id'] ?>"><?= htmlspecialchars($collection['name'], ENT_QUOTES, 'UTF-8') ?></option>
+<?php endforeach; ?>
 </select>
 </div>
 <div class="field full">
@@ -467,7 +475,6 @@ th {
 </div>
 </form>
 </section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

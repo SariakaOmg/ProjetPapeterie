@@ -1,0 +1,42 @@
+<?php
+
+class RoleGuard
+{
+    public static function requireAny(array $allowedRoles): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user) || empty($user['role'])) {
+            Flight::redirect('/login');
+            exit;
+        }
+
+        $role = self::normalizeRole((string) $user['role']);
+        if (!in_array($role, $allowedRoles, true)) {
+            Flight::halt(403, 'Accès interdit : votre rôle ne permet pas de consulter cette page.');
+        }
+    }
+
+    public static function normalizeRole(string $role): string
+    {
+        $role = strtolower(trim($role));
+
+        if (in_array($role, ['admin', 'administrateur'], true)) {
+            return 'admin';
+        }
+
+        if (in_array($role, ['gestionnaire', 'manager'], true)) {
+            return 'gestionnaire';
+        }
+
+        // Le schéma initial utilise « utilisateur » pour les comptes employés.
+        if (in_array($role, ['employe', 'employé', 'employee', 'utilisateur'], true)) {
+            return 'employe';
+        }
+
+        return $role;
+    }
+}

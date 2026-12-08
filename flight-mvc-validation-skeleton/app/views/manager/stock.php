@@ -2,6 +2,7 @@
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,12 +412,12 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <div class="section-head">
@@ -451,37 +452,37 @@ th {
 </tr>
 </thead>
 <tbody>
-<?php foreach(($products ?? [['ref'=>'PAP-042','name'=>'Carnet A5 spirale','stock'=>24,'state'=>'Disponible','tag'=>'Promotion','price'=>'8 500 Ar'],['ref'=>'ECR-118','name'=>'Set de feutres pastel','stock'=>4,'state'=>'Presque terminé','tag'=>'Réduction -15%','price'=>'12 000 Ar'],['ref'=>'ORG-011','name'=>'Organisateur de bureau','stock'=>0,'state'=>'Terminé','tag'=>'—','price'=>'22 000 Ar']]) as $p): ?>
+<?php foreach (($products ?? []) as $p): ?>
 <tr>
 <td>
-<?= htmlspecialchars($p['ref']) ?>
+<?= htmlspecialchars($p['reference'], ENT_QUOTES, 'UTF-8') ?>
 </td>
 <td>
-<?= htmlspecialchars($p['name']) ?>
+<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>
 </td>
 <td>
 <?= (int)$p['stock'] ?>
 </td>
 <td>
 <span class="status <?= $p['state']==='Terminé'?'off':($p['state']==='Presque terminé'?'warn':'') ?>">
-<?= htmlspecialchars($p['state']) ?>
+<?= htmlspecialchars($p['state'], ENT_QUOTES, 'UTF-8') ?>
 </span>
 </td>
 <td>
-<?= htmlspecialchars($p['tag']) ?>
+<?= htmlspecialchars($p['tag'], ENT_QUOTES, 'UTF-8') ?>
 </td>
 <td>
-<?= htmlspecialchars($p['price']) ?>
+<?= number_format((float) $p['price'], 0, ',', ' ') ?> Ar
 </td>
 <td>
-<a class="link" href="/manager/products/<?= rawurlencode($p['ref']) ?>">Détail →</a>
+<a class="link" href="/manager/products/<?= rawurlencode($p['reference']) ?>">Détail →</a>
 </td>
 </tr>
 <?php endforeach ?>
+<?php if (empty($products)): ?><tr><td colspan="7" class="muted">Aucun produit enregistré.</td></tr><?php endif; ?>
 </tbody>
 </table>
 </section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

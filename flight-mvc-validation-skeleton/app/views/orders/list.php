@@ -1,8 +1,9 @@
 
-<?php $title='Mes commandes'; $active='Mes commandes'; $role='Espace client'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Mes commandes'; $active='Mes commandes'; $role='Espace employé'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -412,12 +413,12 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <h1>Mes commandes</h1>
@@ -439,7 +440,7 @@ th {
 </tr>
 </thead>
 <tbody>
-<?php foreach(($orders ?? [['id'=>'CMD-2026-018','date'=>'08 déc. 2026','items'=>3,'total'=>24500,'status'=>'En préparation'],['id'=>'CMD-2026-014','date'=>'02 déc. 2026','items'=>2,'total'=>18000,'status'=>'Terminée']]) as $o): ?>
+<?php foreach (($orders ?? []) as $o): ?>
 <tr>
 <td>
 <?= htmlspecialchars($o['id']) ?>
@@ -459,14 +460,14 @@ th {
 </span>
 </td>
 <td>
-<a class="link" href="/orders/invoice/<?= rawurlencode($o['id']) ?>">Télécharger ↓</a>
+<a class="link" href="/orders/detail/<?= (int) $o['id'] ?>">Détail →</a>
 </td>
 </tr>
 <?php endforeach ?>
+<?php if (empty($orders)): ?><tr><td colspan="6" class="muted">Aucune commande enregistrée.</td></tr><?php endif; ?>
 </tbody>
 </table>
 </section>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

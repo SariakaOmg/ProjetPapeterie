@@ -1,26 +1,356 @@
 <?php
 
+require_once __DIR__ . '/middleware/RoleGuard.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/models/ProductModel.php';
+require_once __DIR__ . '/models/AdminModel.php';
+require_once __DIR__ . '/repositories/UserRepository.php';
+require_once __DIR__ . '/services/Validator.php';
+require_once __DIR__ . '/services/UserService.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 $userController = new UserController();
 $orderController = new OrderController();
 
-Flight::route('GET /login', [$userController, 'showLoginPage']);
+$only = function (array $roles, callable $handler): callable {
+    return function (...$arguments) use ($roles, $handler) {
+        RoleGuard::requireAny($roles);
+        return call_user_func_array($handler, $arguments);
+    };
+};
 
-Flight::route('POST /login', function () use ($userController) {
-    // $userController->Login(Flight::db());
-    $userController->Login();
+// Pages accessibles sans compte : le visiteur reste anonyme.
+Flight::route('GET /', function () {
+    $products = new ProductModel(Flight::db());
+    Flight::render('visitor/home', [
+        'categories' => $products->getCategories(),
+        'promotions' => $products->getPromotionProducts(4),
+        'bestSellers' => $products->getBestSellingProducts(4),
+        'newProducts' => $products->getNewestProducts(4),
+    ]);
 });
+Flight::route('GET /produits', function () {
+    $products = new ProductModel(Flight::db());
+    Flight::render('visitor/products', [
+        'products' => $products->getCatalog(
+            trim($_GET['q'] ?? ''),
+            $_GET['sort'] ?? 'date',
+            isset($_GET['category']) ? (int) $_GET['category'] : null
+        ),
+        'categories' => $products->getCategories(),
+    ]);
+});
+Flight::route('GET /produits/detail/@id:[0-9]+', function ($id) {
+    $product = (new ProductModel(Flight::db()))->getProduct((int) $id);
+    if (!$product) {
+        Flight::halt(404, 'Produit introuvable.');
+    }
+    Flight::render('visitor/product', ['product' => $product]);
+});
+Flight::route('GET /collections', function () {
+    $products = new ProductModel(Flight::db());
+    Flight::render('visitor/products', [
+        'products' => $products->getCatalog('', 'name', isset($_GET['category']) ? (int) $_GET['category'] : null),
+        'categories' => $products->getCategories(),
+    ]);
+});
+Flight::route('GET /promotions', function () {
+    $products = new ProductModel(Flight::db());
+    Flight::render('visitor/products', ['products' => $products->getPromotionProducts(100), 'categories' => $products->getCategories()]);
+});
+Flight::route('GET /best-sellers', function () {
+    $products = new ProductModel(Flight::db());
+    Flight::render('visitor/products', ['products' => $products->getBestSellingProducts(100), 'categories' => $products->getCategories()]);
+});
+Flight::route('GET /new-arrivals', function () {
+    $products = new ProductModel(Flight::db());
+    Flight::render('visitor/products', ['products' => $products->getNewestProducts(100), 'categories' => $products->getCategories()]);
+});
+Flight::route('GET /about', function () {
+    Flight::render('visitor/about');
+});
+Flight::route('GET /panier', function () {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
+    $productModel = new ProductModel(Flight::db());
+    $items = [];
+    $total = 0;
+    foreach (($_SESSION['cart'] ?? []) as $productId => $quantity) {
+        $product = $productModel->getProduct((int) $productId);
+        if (!$product) {
+            continue;
+        }
+        $product['quantity'] = (int) $quantity;
+        $product['line_total'] = $product['price'] * $product['quantity'];
+        $total += $product['line_total'];
+        $items[] = $product;
+    }
+
+    Flight::render('visitor/cart', ['items' => $items, 'total' => $total]);
+});
+Flight::route('POST /cart/add', function () {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $productId = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
+    $quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
+    if (!$productId || !$quantity || $quantity < 1) {
+        Flight::halt(400, 'Choisissez un produit et une quantité valide.');
+    }
+
+    $product = (new ProductModel(Flight::db()))->getProduct((int) $productId);
+    if (!$product) {
+        Flight::halt(404, 'Produit introuvable.');
+    }
+
+    $cart = $_SESSION['cart'] ?? [];
+    $newQuantity = (int) ($cart[$productId] ?? 0) + (int) $quantity;
+    if ($newQuantity > (int) $product['stock']) {
+        Flight::halt(400, 'La quantité demandée dépasse le stock disponible.');
+    }
+
+    $cart[$productId] = $newQuantity;
+    $_SESSION['cart'] = $cart;
+    Flight::redirect('/produits/detail/' . (int) $productId . '?added=' . (int) $quantity);
+});
+Flight::route('POST /cart/remove', function () {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $productId = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
+    if ($productId && isset($_SESSION['cart'][$productId])) {
+        unset($_SESSION['cart'][$productId]);
+    }
+    Flight::redirect('/panier');
+});
+Flight::route('GET /register', ['AuthController', 'showRegister']);
+Flight::route('POST /register', ['AuthController', 'postRegister']);
+Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);
+
+// Connexion et déconnexion.
+Flight::route('GET /login', [$userController, 'showLoginPage']);
+Flight::route('POST /login', [$userController, 'Login']);
 Flight::route('GET /logout', [$userController, 'Logout']);
 
-Flight::route('GET /orders/listeCommandes', [$orderController, 'listeCommandes']);
-
-Flight::route('GET /orders/listeCommandes', [$orderController, 'listeCommandes']);
-Flight::route('GET /orders/detail/@id:[0-9]+', function ($id) use ($orderController) {
+// Employés uniquement (le rôle « utilisateur » historique est normalisé en « employe »).
+Flight::route('GET /orders/listeCommandes', $only(['employe'], [$orderController, 'listeCommandes']));
+Flight::route('GET /orders/detail/@id:[0-9]+', $only(['employe'], function ($id) use ($orderController) {
     $orderController->detail((int) $id);
-});
-Flight::route('GET /orders/create', [$orderController, 'showProducts']);
-Flight::route('POST /orders/create', [$orderController, 'insertOrder']);
-Flight::route('POST /orders/add-line', [$orderController, 'insertLine']);
+}));
+Flight::route('GET /orders/create', $only(['employe'], [$orderController, 'showProducts']));
+Flight::route('POST /orders/create', $only(['employe'], [$orderController, 'insertOrder']));
+Flight::route('POST /orders/add-line', $only(['employe'], [$orderController, 'insertLine']));
+
+// Gestionnaire uniquement.
+Flight::route('GET /manager', $only(['gestionnaire'], function () {
+    $model = new OrderModel(Flight::db());
+    $years = $model->getSalesYears();
+    if (!$years) {
+        $years = [(int) date('Y')];
+    }
+
+    $requestedYear = isset($_GET['year']) ? (int) $_GET['year'] : (int) $years[0];
+    $year = in_array($requestedYear, $years, true) ? $requestedYear : (int) $years[0];
+
+    Flight::render('manager/dashboard', [
+        'years' => $years,
+        'year' => $year,
+        'sales' => $model->getAnnualProductSales($year),
+    ]);
+}));
+Flight::route('GET /manager/stock', $only(['gestionnaire'], function () {
+    Flight::render('manager/stock', ['products' => (new ProductModel(Flight::db()))->getStockProducts()]);
+}));
+Flight::route('GET /manager/products', $only(['gestionnaire'], function () {
+    Flight::render('manager/stock', ['products' => (new ProductModel(Flight::db()))->getStockProducts()]);
+}));
+Flight::route('GET /manager/products/new', $only(['gestionnaire'], function () {
+    $model = new ProductModel(Flight::db());
+    Flight::render('manager/product-form', [
+        'collections' => $model->getCollections(),
+        'categories' => $model->getCategories(),
+    ]);
+}));
+Flight::route('POST /manager/products', $only(['gestionnaire'], function () {
+    $model = new ProductModel(Flight::db());
+    $reference = trim($_POST['reference'] ?? '');
+    $name = trim($_POST['name'] ?? '');
+    $price = filter_var($_POST['price'] ?? null, FILTER_VALIDATE_FLOAT);
+    $stock = filter_var($_POST['stock'] ?? null, FILTER_VALIDATE_INT);
+    $categoryId = ($_POST['category'] ?? '') !== '' ? filter_var($_POST['category'], FILTER_VALIDATE_INT) : null;
+    $collectionId = ($_POST['collection'] ?? '') !== '' ? filter_var($_POST['collection'], FILTER_VALIDATE_INT) : null;
+
+    if (!preg_match('/^[A-Za-z0-9_-]{2,40}$/', $reference) || $name === '' || $price === false || $price < 0 || $stock === false || $stock < 0) {
+        Flight::halt(400, 'Vérifiez la référence, le nom, le prix et la quantité du produit.');
+    }
+    if ($model->referenceExists($reference)) {
+        Flight::halt(400, 'Cette référence existe déjà.');
+    }
+    if ($categoryId !== null && (!$categoryId || !in_array($categoryId, array_column($model->getCategories(), 'id')))) {
+        Flight::halt(400, 'La catégorie sélectionnée est invalide.');
+    }
+    if ($collectionId !== null && (!$collectionId || !in_array($collectionId, array_column($model->getCollections(), 'id')))) {
+        Flight::halt(400, 'La collection sélectionnée est invalide.');
+    }
+
+    $imagePath = null;
+    if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($_FILES['image']['error'] !== UPLOAD_ERR_OK || $_FILES['image']['size'] > 5 * 1024 * 1024) {
+            Flight::halt(400, 'La photo est invalide ou dépasse 5 Mo.');
+        }
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['image']['tmp_name']);
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+        if (!isset($extensions[$mime])) {
+            Flight::halt(400, 'Format de photo non accepté. Utilisez JPG, PNG, WEBP ou GIF.');
+        }
+        $uploadDirectory = __DIR__ . '/../public/uploads/products';
+        if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
+            Flight::halt(500, 'Le dossier de stockage des photos est indisponible.');
+        }
+        $fileName = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+        if (!move_uploaded_file($_FILES['image']['tmp_name'], $uploadDirectory . '/' . $fileName)) {
+            Flight::halt(500, 'La photo du produit n’a pas pu être enregistrée.');
+        }
+        $imagePath = 'uploads/products/' . $fileName;
+    }
+
+    try {
+        $model->createProduct([
+            'reference' => $reference,
+            'name' => $name,
+            'price' => $price,
+            'stock' => $stock,
+            'category_id' => $categoryId,
+            'collection_id' => $collectionId,
+            'image' => $imagePath,
+            'description' => trim($_POST['description'] ?? ''),
+        ]);
+    } catch (Throwable $error) {
+        if ($imagePath !== null) {
+            @unlink(__DIR__ . '/../public/' . $imagePath);
+        }
+        throw $error;
+    }
+    Flight::redirect('/manager/products/' . rawurlencode($reference) . '?created=1');
+}));
+Flight::route('GET /manager/products/@ref:[A-Za-z0-9_-]+', $only(['gestionnaire'], function ($ref) {
+    $model = new ProductModel(Flight::db());
+    $product = $model->getProductByReference($ref);
+    if (!$product) {
+        Flight::halt(404, 'Produit introuvable.');
+    }
+    Flight::render('manager/product', ['product' => $product, 'collections' => $model->getCollections()]);
+}));
+Flight::route('POST /manager/products/shelf', $only(['gestionnaire'], function () {
+    $productId = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
+    $quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
+
+    if (!$productId || !$quantity || $quantity < 1) {
+        Flight::halt(400, 'Indiquez un produit et une quantité supérieure à zéro.');
+    }
+
+    $model = new ProductModel(Flight::db());
+    if (!$model->addToStock((int) $productId, (int) $quantity)) {
+        Flight::halt(404, 'Produit introuvable.');
+    }
+
+    $product = $model->getProduct((int) $productId);
+    $reference = $product['reference'] ?? ('PAP-' . str_pad((string) $productId, 4, '0', STR_PAD_LEFT));
+    Flight::redirect('/manager/products/' . $reference . '?added=' . (int) $quantity);
+}));
+Flight::route('GET /manager/promotions/new', $only(['gestionnaire'], function () {
+    Flight::render('manager/promotion-form', ['products' => (new ProductModel(Flight::db()))->getCatalog()]);
+}));
+Flight::route('GET /manager/promotions', $only(['gestionnaire'], function () {
+    Flight::render('manager/promotion-form', ['products' => (new ProductModel(Flight::db()))->getCatalog()]);
+}));
+Flight::route('POST /manager/promotions', $only(['gestionnaire'], function () {
+    $model = new ProductModel(Flight::db());
+    $name = trim($_POST['name'] ?? '');
+    $productId = filter_var($_POST['product_id'] ?? null, FILTER_VALIDATE_INT);
+    $type = $_POST['type_remise'] ?? '';
+    $value = filter_var($_POST['valeur'] ?? null, FILTER_VALIDATE_FLOAT);
+    $startDate = $_POST['start_date'] ?? '';
+    $endDate = $_POST['end_date'] ?? '';
+    $validDate = static function (string $date): bool {
+        $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+        return $parsed && $parsed->format('Y-m-d') === $date;
+    };
+    if ($name === '' || !$productId || !$model->getProduct((int) $productId) || !in_array($type, ['pourcentage', 'montant'], true)
+        || $value === false || $value <= 0 || ($type === 'pourcentage' && $value > 100)
+        || !$validDate($startDate) || !$validDate($endDate) || $startDate > $endDate) {
+        Flight::halt(400, 'Vérifiez le nom, le produit, la remise et les dates de la promotion.');
+    }
+    $model->createPromotion([
+        'name' => $name,
+        'description' => trim($_POST['description'] ?? ''),
+        'type' => $type,
+        'value' => $value,
+        'product_id' => (int) $productId,
+        'start_date' => $startDate,
+        'end_date' => $endDate,
+    ]);
+    Flight::redirect('/manager/promotions?created=1');
+}));
+Flight::route('GET /manager/collections', $only(['gestionnaire'], function () {
+    Flight::render('manager/collection-form', ['collections' => (new ProductModel(Flight::db()))->getCollections()]);
+}));
+Flight::route('GET /manager/collections/new', $only(['gestionnaire'], function () {
+    Flight::render('manager/collection-form', ['collections' => (new ProductModel(Flight::db()))->getCollections()]);
+}));
+Flight::route('POST /manager/collections', $only(['gestionnaire'], function () {
+    $name = trim($_POST['nom'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+    $startDate = $_POST['date_debut'] ?? '';
+    $endDate = $_POST['date_fin'] ?? '';
+    $validDate = static function (string $date): bool {
+        if ($date === '') return true;
+        $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+        return $parsed && $parsed->format('Y-m-d') === $date;
+    };
+    if ($name === '' || !$validDate($startDate) || !$validDate($endDate)
+        || ($startDate !== '' && $endDate !== '' && $startDate > $endDate)) {
+        Flight::halt(400, 'Vérifiez le nom et les dates de la collection.');
+    }
+    (new ProductModel(Flight::db()))->createCollection([
+        'name' => $name,
+        'description' => $description,
+        'start_date' => $startDate,
+        'end_date' => $endDate,
+    ]);
+    Flight::redirect('/manager/collections?created=1');
+}));
+Flight::route('GET /manager/discounts/new', $only(['gestionnaire'], function () {
+    Flight::render('manager/discount-form');
+}));
+
+// Administration uniquement.
+Flight::route('GET /admin', $only(['admin'], function () {
+    $admin = new AdminModel(Flight::db());
+    Flight::render('admin/dashboard', [
+        'stats' => $admin->getDashboardStats(),
+        'recentOrders' => $admin->getRecentOrders(),
+    ]);
+}));
+Flight::route('GET /admin/employees', $only(['admin'], function () {
+    Flight::render('admin/employees', ['employees' => (new AdminModel(Flight::db()))->getEmployees()]);
+}));
+Flight::route('GET /admin/employees/new', $only(['admin'], function () {
+    Flight::render('admin/employee-form');
+}));
+Flight::route('GET /admin/employees/@id:[0-9]+', $only(['admin'], function ($id) {
+    $employee = (new AdminModel(Flight::db()))->getEmployee((int) $id);
+    if (!$employee) {
+        Flight::halt(404, 'Employé introuvable.');
+    }
+    Flight::render('admin/employee', ['employee' => $employee]);
+}));

@@ -2,6 +2,7 @@
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,71 +412,63 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
-<h1>Bonjour, gestionnaire 👋</h1>
-<p class="sub">Voici l’activité de votre magasin.</p>
-<div class="stats">
-<div class="panel">
-<span class="muted">Ventes du mois</span>
-<strong>1 248 000 Ar</strong>
-<span class="status">+12,4%</span>
-</div>
-<div class="panel">
-<span class="muted">Commandes</span>
-<strong>86</strong>
-<span class="muted">ce mois-ci</span>
-</div>
-<div class="panel">
-<span class="muted">Produits en stock</span>
-<strong>342</strong>
-<span class="status warn">8 à surveiller</span>
-</div>
-<div class="panel">
-<span class="muted">À réapprovisionner</span>
-<strong>5</strong>
-<a class="link" href="/manager/stock">Voir le stock →</a>
-</div>
-</div>
+<h1>Ventes par année</h1>
+<p class="sub">Comparez le nombre d’unités vendues pour chaque produit.</p>
 <section class="panel section">
 <div class="section-head">
-<h2>Meilleures ventes</h2>
-<span class="muted">Ce mois-ci</span>
+<h2>Choisir une année</h2>
+<span class="badge">Année sélectionnée : <?= (int) ($year ?? date('Y')) ?></span>
 </div>
-<table>
-<thead>
-<tr>
-<th>Produit</th>
-<th>Unités vendues</th>
-<th>Chiffre d’affaires</th>
-</tr>
-</thead>
+<form method="get" action="/manager" class="actions" aria-label="Filtrer les ventes par année">
+<?php foreach (($years ?? [(int) date('Y')]) as $salesYear): ?>
+<button class="button <?= (int) $salesYear === (int) ($year ?? date('Y')) ? '' : 'light' ?>" type="submit" name="year" value="<?= (int) $salesYear ?>">
+<?= (int) $salesYear ?>
+</button>
+<?php endforeach; ?>
+</form>
+</section>
+<section class="panel section">
+<div class="section-head">
+<h2>Unités vendues par produit</h2>
+<span class="muted">Année <?= (int) ($year ?? date('Y')) ?></span>
+</div>
+<?php $maxUnits = max(array_map(function ($sale) { return (int) $sale['units_sold']; }, $sales ?? []) ?: [1]); ?>
+<?php if (empty($sales)): ?>
+<p class="notice">Aucune vente enregistrée pour <?= (int) ($year ?? date('Y')) ?>.</p>
+<?php else: ?>
+<div style="display:flex;align-items:flex-end;gap:14px;min-height:320px;overflow-x:auto;padding:24px 8px 8px;border-bottom:1px solid var(--line)">
+<?php foreach ($sales as $sale): ?>
+<?php $barHeight = max(4, (int) round(((int) $sale['units_sold'] / $maxUnits) * 100)); ?>
+<div style="display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;min-width:100px;height:280px;text-align:center">
+<strong><?= (int) $sale['units_sold'] ?></strong>
+<div title="<?= htmlspecialchars($sale['produit'], ENT_QUOTES, 'UTF-8') ?> : <?= (int) $sale['units_sold'] ?> unité(s)" style="width:54px;height:<?= $barHeight ?>%;min-height:12px;background:linear-gradient(180deg,#a47ae6,#7138c7);border-radius:10px 10px 3px 3px"></div>
+<span class="muted"><?= htmlspecialchars($sale['produit'], ENT_QUOTES, 'UTF-8') ?></span>
+</div>
+<?php endforeach; ?>
+</div>
+<table style="margin-top:20px">
+<thead><tr><th>Produit</th><th>Unités vendues</th><th>Chiffre d’affaires</th></tr></thead>
 <tbody>
+<?php foreach ($sales as $sale): ?>
 <tr>
-<td>Set de feutres pastel</td>
-<td>124</td>
-<td>1 488 000 Ar</td>
+<td><?= htmlspecialchars($sale['produit'], ENT_QUOTES, 'UTF-8') ?></td>
+<td><?= (int) $sale['units_sold'] ?></td>
+<td><?= number_format((float) $sale['revenue'], 0, ',', ' ') ?> Ar</td>
 </tr>
-<tr>
-<td>Carnet à spirale A5</td>
-<td>98</td>
-<td>833 000 Ar</td>
-</tr>
-<tr>
-<td>Notes adhésives</td>
-<td>76</td>
-<td>304 000 Ar</td>
-</tr>
+<?php endforeach; ?>
 </tbody>
 </table>
+<?php endif; ?>
 </section>
-</main>
+</section>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

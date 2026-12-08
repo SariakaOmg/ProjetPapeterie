@@ -2,6 +2,7 @@
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
+<?php require __DIR__ . '/../partials/navigation.php'; ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -411,41 +412,44 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
+<a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; Bonjour !</span>
+<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <a class="muted" href="/manager/stock">← Retour au stock</a>
 <div class="detail" style="margin-top:18px">
 <div class="detail-art">
-<?= htmlspecialchars($product['icon'] ?? '📒') ?>
+<?php if (!empty($product['image'])): ?>
+<img src="/<?= htmlspecialchars(ltrim($product['image'], '/'), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>" style="max-width:100%;max-height:100%;object-fit:contain">
+<?php else: ?>📚<?php endif; ?>
 </div>
 <section class="panel">
-<span class="badge">PAP-042</span>
+<span class="badge"><?= htmlspecialchars($product['reference'], ENT_QUOTES, 'UTF-8') ?></span>
 <h1>
-<?= htmlspecialchars($product['name'] ?? 'Carnet à spirale A5') ?>
+<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>
 </h1>
+<?php if (isset($_GET['created'])): ?><p class="notice">Le produit a été enregistré dans la base.</p><?php endif; ?>
+<?php if (isset($_GET['added']) && (int) $_GET['added'] > 0): ?>
+<p class="notice">Stock augmenté de <?= (int) $_GET['added'] ?> unité(s).</p>
+<?php endif; ?>
 <p class="price">
-<?= htmlspecialchars($product['price'] ?? '8 500 Ar') ?>
+<?= number_format((float) $product['price'], 0, ',', ' ') ?> Ar
 </p>
-<p>Stock réserve : <strong>
-<?= (int)($product['stock'] ?? 84) ?>
-</strong>
-</p>
-<p>En rayon : <strong>
-<?= (int)($product['shelf'] ?? 24) ?>
+<p>Stock disponible : <strong>
+<?= (int) $product['stock'] ?>
 </strong>
 </p>
 <form method="post" action="/manager/products/shelf">
+<input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
 <div class="field">
 <label>Quantité à mettre en rayon</label>
-<input type="number" name="quantity" min="0">
+<input type="number" name="quantity" min="1" step="1" required>
 </div>
-<button class="button" style="margin-top:12px">Mettre en rayon</button>
+<button class="button" type="submit" style="margin-top:12px">Mettre en rayon</button>
 </form>
 <div class="actions">
 <a class="button light" href="/manager/suppliers/order">Acheter au fournisseur</a>
@@ -453,16 +457,17 @@ th {
 <a class="button light" href="/manager/discounts/new">Ajouter une réduction</a>
 </div>
 <div class="field" style="margin-top:16px">
-<label>Collection</label>
-<select>
-<option>Rentrée créative</option>
-<option>— Aucune —</option>
+<label for="collection-id">Collection</label>
+<select id="collection-id" name="collection_id">
+<option value="">Choisir une collection</option>
+<?php foreach (($collections ?? []) as $collection): ?>
+<option value="<?= (int) $collection['id'] ?>"><?= htmlspecialchars($collection['name'], ENT_QUOTES, 'UTF-8') ?></option>
+<?php endforeach; ?>
 </select>
 <button class="button outline" style="margin-top:8px">Mettre à jour la collection</button>
 </div>
 </section>
 </div>
-</main>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 <a href="/about">À propos</a>

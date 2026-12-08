@@ -412,7 +412,7 @@ th {
 <p class="sub">Rejoignez notre communauté créative.</p>
 
           <?php if (!empty($success)): ?>
-            <div class="notice">Inscription réussie ✅</div>
+            <div class="notice">Inscription client enregistrée ✅ <a href="/">Retour à la boutique</a></div>
           <?php endif; ?>
 
           <form id="registerForm" method="post" action="/register" novalidate>
@@ -470,7 +470,7 @@ th {
             <button class="button" style="width:100%" type="submit">S'inscrire</button>
           </form>
 
-          <p class="muted">Déjà inscrit ? <a class="link" href="/login">Se connecter</a>
+          <p class="muted">Vous souhaitez visiter la boutique ? <a class="link" href="/">Retour à l’accueil</a>
 </p>
 <script src="/flight-mvc-validation-skeleton/public/js/validation-ajax.js" defer>
 </script>
