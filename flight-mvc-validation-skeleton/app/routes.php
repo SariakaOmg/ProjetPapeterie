@@ -400,6 +400,40 @@ Flight::route('GET /admin/employees', $only(['admin'], function () {
 Flight::route('GET /admin/employees/new', $only(['admin'], function () {
     Flight::render('admin/employee-form');
 }));
+Flight::route('POST /admin/employees', $only(['admin'], function () {
+    $data = [
+        'nom' => trim($_POST['nom'] ?? ''),
+        'prenom' => trim($_POST['prenom'] ?? ''),
+        'email' => trim($_POST['email'] ?? ''),
+        'telephone' => trim($_POST['telephone'] ?? ''),
+        'role' => trim($_POST['role'] ?? ''),
+        'password' => $_POST['password'] ?? '',
+    ];
+    $salaryInput = trim($_POST['salary'] ?? '');
+    $data['salaire'] = $salaryInput === '' ? null : filter_var($salaryInput, FILTER_VALIDATE_FLOAT);
+    $model = new AdminModel(Flight::db());
+
+    $error = null;
+    if ($data['nom'] === '' || $data['prenom'] === '' || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+        $error = 'Renseignez un nom, un prénom et une adresse e-mail valide.';
+    } elseif (!in_array($data['role'], ['employe', 'gestionnaire'], true)) {
+        $error = 'Choisissez un rôle valide.';
+    } elseif (strlen($data['password']) < 8) {
+        $error = 'Le mot de passe temporaire doit contenir au moins 8 caractères.';
+    } elseif ($data['salaire'] === false || ($data['salaire'] !== null && $data['salaire'] < 0)) {
+        $error = 'Le salaire doit être un montant positif ou nul.';
+    } elseif ($model->employeeEmailExists($data['email'])) {
+        $error = 'Cette adresse e-mail est déjà utilisée.';
+    }
+
+    if ($error !== null) {
+        Flight::render('admin/employee-form', ['error' => $error]);
+        return;
+    }
+
+    $model->createEmployee($data);
+    Flight::redirect('/admin/employees?created=1');
+}));
 Flight::route('GET /admin/employees/@id:[0-9]+', $only(['admin'], function ($id) {
     $employee = (new AdminModel(Flight::db()))->getEmployee((int) $id);
     if (!$employee) {

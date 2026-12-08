@@ -425,6 +425,7 @@ th {
 <h1>Équipe</h1>
 <p class="sub">Gérez les comptes des employés et gestionnaires.</p>
 <?php if (isset($_GET['deleted'])): ?><p class="notice">Le compte employé a été supprimé.</p><?php endif; ?>
+<?php if (isset($_GET['created'])): ?><p class="notice">Le compte a été créé avec succès.</p><?php endif; ?>
 </div>
 <a class="button" href="/admin/employees/new">+ Ajouter un membre</a>
 </div>

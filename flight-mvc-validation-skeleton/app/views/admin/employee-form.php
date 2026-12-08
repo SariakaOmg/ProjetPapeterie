@@ -422,6 +422,7 @@ th {
 <section class="view-content">
 <h1>Créer un compte employé</h1>
 <p class="sub">L’inscription des comptes du personnel est réservée à l’administrateur.</p>
+<?php if (!empty($error)): ?><p class="notice"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 <section class="panel">
 <form method="post" action="/admin/employees">
 <div class="form-grid">

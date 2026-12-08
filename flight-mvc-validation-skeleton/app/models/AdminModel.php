@@ -99,6 +99,32 @@ class AdminModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function employeeEmailExists(string $email): bool
+    {
+        $stmt = $this->db->prepare('SELECT 1 FROM users WHERE LOWER(email) = LOWER(:email) LIMIT 1');
+        $stmt->execute(['email' => $email]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function createEmployee(array $data): int
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO users (nom, prenom, email, telephone, password, role, salaire, actif)
+             VALUES (:nom, :prenom, :email, :telephone, :password, :role, :salaire, 1)'
+        );
+        $stmt->execute([
+            'nom' => $data['nom'],
+            'prenom' => $data['prenom'],
+            'email' => $data['email'],
+            'telephone' => $data['telephone'] !== '' ? $data['telephone'] : null,
+            'password' => password_hash($data['password'], PASSWORD_DEFAULT),
+            'role' => $data['role'],
+            'salaire' => $data['salaire'],
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
     public function deleteEmployee(int $id): string
     {
         $employee = $this->db->prepare(
