@@ -19,4 +19,27 @@ class OrderController
             'user' => $user,
         ]);
     }
+
+    public function detail(int $id): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $orderModel = new OrderModel(Flight::db());
+        $order = $orderModel->getOrderById($id);
+
+        if (!$order) {
+            Flight::halt(404, 'Commande introuvable.');
+        }
+
+        $lines = $orderModel->getOrderLines($id);
+        $user = $_SESSION['user'] ?? null;
+
+        Flight::render('orders/detail', [
+            'order' => $order,
+            'lines' => $lines,
+            'user' => $user,
+        ]);
+    }
 }

@@ -15,3 +15,8 @@ Flight::route('POST /login', function () use ($userController) {
 Flight::route('GET /logout', [$userController, 'Logout']);
 
 Flight::route('GET /orders/listeCommandes', [$orderController, 'listeCommandes']);
+
+Flight::route('GET /orders/listeCommandes', [$orderController, 'listeCommandes']);
+Flight::route('GET /orders/detail/@id:[0-9]+', function ($id) use ($orderController) {
+    $orderController->detail((int) $id);
+});

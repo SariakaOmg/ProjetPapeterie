@@ -1,4 +1,4 @@
-PRAGMA foreign_keys = OFF;
+PRAGMA foreign_keys = ON;
 
 -- 1. User
 CREATE TABLE IF NOT EXISTS users (
@@ -49,6 +49,54 @@ CREATE TABLE IF NOT EXISTS order_lines (
     qte INTEGER
 );
 
+-- 7. Collection (ex. Rentrée scolaire, Bureau, Fêtes)
+CREATE TABLE IF NOT EXISTS collections (
+    idCollection INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    description TEXT,
+    date_debut TEXT,
+    date_fin TEXT
+);
+
+-- Liaison Produits <-> Collections (un produit peut appartenir à 0, 1 ou plusieurs collections)
+CREATE TABLE IF NOT EXISTS product_collections (
+    idProduct_collections INTEGER PRIMARY KEY AUTOINCREMENT,
+    idProduct INTEGER NOT NULL,
+    idCollection INTEGER NOT NULL
+);
+
+-- 8. Promotion (campagne promo : pourcentage ou montant fixe, sur période)
+CREATE TABLE IF NOT EXISTS promotions (
+    idPromotion INTEGER PRIMARY KEY AUTOINCREMENT,
+    titre TEXT NOT NULL,
+    description TEXT,
+    type_remise TEXT NOT NULL DEFAULT 'pourcentage', -- 'pourcentage' ou 'montant'
+    valeur REAL NOT NULL DEFAULT 0,               -- ex. 15 pour 15%, ou 2000 pour 2000 Ar
+    date_debut TEXT,
+    date_fin TEXT,
+    actif INTEGER NOT NULL DEFAULT 1
+);
+
+-- Liaison Produits <-> Promotions
+CREATE TABLE IF NOT EXISTS product_promotions (
+    idProduct_promotions INTEGER PRIMARY KEY AUTOINCREMENT,
+    idProduct INTEGER NOT NULL,
+    idPromotion INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS remises (
+    idRemise INTEGER PRIMARY KEY AUTOINCREMENT,
+    remise REAL NOT NULL DEFAULT 0,
+    dateDebut TEXT,
+    dateFin TEXT
+);
+
+CREATE TABLE IF NOT EXISTS order_line_remises (
+    idOrder_line_remises INTEGER PRIMARY KEY AUTOINCREMENT,
+    idOrder_lines INTEGER NOT NULL,
+    idRemise INTEGER NOT NULL
+);
+
 
 -------mot de passe en clair anizy 3: password
 INSERT INTO users (nom, email, password, role) VALUES
@@ -89,3 +137,13 @@ INSERT INTO order_lines (idOrder, idProduct, qte) VALUES
 (3, 1, 2),
 (3, 3, 2),
 (4, 7, 1);
+
+INSERT INTO remises (remise, dateDebut, dateFin) VALUES
+(5000, '2026-12-01', '2026-12-31'),
+(10, '2026-12-01', '2026-12-20'),
+(2000, '2026-11-01', '2026-11-30');
+
+INSERT INTO order_line_remises (idOrder_lines, idRemise) VALUES
+(1, 1),
+(4, 2),
+(6, 3);
