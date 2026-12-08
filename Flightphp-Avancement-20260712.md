@@ -22,12 +22,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
+| 1 | Organisation du binôme | À faire | 2026-12-08 |
 | 2 | Environnement installé | À faire | 2026-12-07 |
-| 3 | Premier « Hello » avec Flight | À faire | … |
+| 3 | Premier « Hello » avec Flight | À faire | 2026-12-08 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | 2026-12-07 |
 | 5 | Modèle de données et base SQLite | À faire | 2026-12-07 |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 6 | Première entité de bout en bout (clients) | À faire | 2026-12-08 |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
@@ -57,16 +57,17 @@
 - Protection des pages selon le rôle : [ ETU004067 ]
 - Contrôle des droits sur chaque route : [ ETU004067 ]
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** 
+    - Connexion a la base
 
 ---
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : 8.3.35)
+- [x] Composer installé (version : …)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -75,9 +76,9 @@
 ## Étape 3 : Premier « Hello » avec Flight
 
 - [x] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
+- [x] Une première route répond dans le navigateur
 - [x] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
@@ -87,14 +88,14 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-|---|---|---|---|---|
+|--------|----------|-------------|--------------|----------------|
 | … | … | … | … | … |
 
 **Pistes de recherche traitées :**
@@ -107,12 +108,12 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
+- [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -142,11 +143,11 @@
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
+| Fonction    | Fait | Date          | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|-------------|------|---------------|---|
+| Inscription | [x]  | 2026-12-08    | ETU004264 |
+| Connexion avec mot de passe haché | [x] | 2026-12-08 | ETU004264 |
+| Déconnexion | [x] | 2026-12-08 | ETU004264 |
 | Protection des pages selon le rôle | [ ] | … | … |
 | Contrôle des droits sur chaque route | [ ] | … | … |
 
@@ -171,8 +172,8 @@
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -192,8 +193,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | backend |
+| Membre 2 | frontend |
 
 ---
 
@@ -203,6 +204,10 @@ Une ligne par séance de travail.
 
 **Difficultés principales du projet :** …
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
+    - connexion de flight mvc avec sqlite
+    - quelles sont les differences entre le controller et les routes
+    - comment sont les syntaxes a utiliser pour les insertions, select,... dans les models et Controller
+    - comment passer les elements du post et get
 
 **Points à reprendre avec l'enseignant :** …
