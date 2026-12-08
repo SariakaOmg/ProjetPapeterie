@@ -14,7 +14,8 @@ class AdminModel
         $stmt = $this->db->query(
             "SELECT idUser AS id, nom, prenom, email, role, salaire AS salary, photo
              FROM users
-             WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire')
+             WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
+               AND COALESCE(actif, 1) = 1
              ORDER BY role ASC, nom ASC, prenom ASC"
         );
         $employees = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -38,7 +39,8 @@ class AdminModel
         $stmt = $this->db->prepare(
             "SELECT idUser AS id, nom, prenom, email, role, salaire AS salary, telephone, photo
              FROM users
-             WHERE idUser = :id AND LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire')
+             WHERE idUser = :id AND LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
+               AND COALESCE(actif, 1) = 1
              LIMIT 1"
         );
         $stmt->execute(['id' => $id]);
@@ -70,7 +72,7 @@ class AdminModel
         )->fetchColumn();
         $orders = $this->db->query('SELECT COUNT(*) FROM orders')->fetchColumn();
         $employees = $this->db->query(
-            "SELECT COUNT(*) FROM users WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire')"
+            "SELECT COUNT(*) FROM users WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager') AND COALESCE(actif, 1) = 1"
         )->fetchColumn();
         $products = $this->db->query('SELECT COUNT(*) FROM products')->fetchColumn();
 
@@ -95,5 +97,35 @@ class AdminModel
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function deleteEmployee(int $id): string
+    {
+        $employee = $this->db->prepare(
+            "SELECT idUser, role FROM users
+             WHERE idUser = :id AND COALESCE(actif, 1) = 1
+               AND LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')"
+        );
+        $employee->execute(['id' => $id]);
+        $target = $employee->fetch(PDO::FETCH_ASSOC);
+        if (!$target) {
+            return 'not_found';
+        }
+
+        $isManager = in_array(strtolower((string) $target['role']), ['gestionnaire', 'manager'], true);
+        $roles = $isManager ? ['gestionnaire', 'manager'] : ['utilisateur', 'employe', 'employé', 'employee'];
+        $placeholders = implode(',', array_fill(0, count($roles), '?'));
+        $count = $this->db->prepare(
+            "SELECT COUNT(*) FROM users WHERE COALESCE(actif, 1) = 1 AND LOWER(role) IN ($placeholders)"
+        );
+        $count->execute($roles);
+        if ((int) $count->fetchColumn() <= 1) {
+            return 'last_in_role';
+        }
+
+        $delete = $this->db->prepare('DELETE FROM users WHERE idUser = :id AND COALESCE(actif, 1) = 1');
+        $delete->execute(['id' => $id]);
+
+        return $delete->rowCount() > 0 ? 'deleted' : 'not_found';
     }
 }

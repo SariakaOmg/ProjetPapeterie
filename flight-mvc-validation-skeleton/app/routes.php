@@ -153,6 +153,9 @@ Flight::route('GET /orders/listeCommandes', $only(['employe'], [$orderController
 Flight::route('GET /orders/detail/@id:[0-9]+', $only(['employe'], function ($id) use ($orderController) {
     $orderController->detail((int) $id);
 }));
+Flight::route('POST /orders/detail/@id:[0-9]+/status', $only(['employe'], function ($id) use ($orderController) {
+    $orderController->updateStatus((int) $id);
+}));
 Flight::route('GET /orders/create', $only(['employe'], [$orderController, 'showProducts']));
 Flight::route('POST /orders/create', $only(['employe'], [$orderController, 'insertOrder']));
 Flight::route('POST /orders/add-line', $only(['employe'], [$orderController, 'insertLine']));
@@ -255,7 +258,50 @@ Flight::route('GET /manager/products/@ref:[A-Za-z0-9_-]+', $only(['gestionnaire'
     if (!$product) {
         Flight::halt(404, 'Produit introuvable.');
     }
-    Flight::render('manager/product', ['product' => $product, 'collections' => $model->getCollections()]);
+    Flight::render('manager/product', [
+        'product' => $product,
+        'collections' => $model->getCollections(),
+        'currentCollectionId' => $model->getProductCollectionId((int) $product['id']),
+        'promotions' => $model->getPromotions(),
+    ]);
+}));
+Flight::route('POST /manager/products/promotion', $only(['gestionnaire'], function () {
+    $productId = filter_var($_POST['product_id'] ?? null, FILTER_VALIDATE_INT);
+    $promotionId = filter_var($_POST['promotion_id'] ?? null, FILTER_VALIDATE_INT);
+    if (!$productId || !$promotionId) {
+        Flight::halt(400, 'Choisissez un produit et une promotion.');
+    }
+
+    $model = new ProductModel(Flight::db());
+    $product = $model->getProduct((int) $productId);
+    if (!$product) {
+        Flight::halt(404, 'Produit introuvable.');
+    }
+    $promotions = array_column($model->getPromotions(), 'id');
+    if (!in_array((int) $promotionId, array_map('intval', $promotions), true)) {
+        Flight::halt(400, 'La promotion sélectionnée est invalide.');
+    }
+    $model->assignPromotion((int) $productId, (int) $promotionId);
+    Flight::redirect('/manager/products/' . rawurlencode($product['reference']) . '?promotion_updated=1');
+}));
+Flight::route('POST /manager/products/collection', $only(['gestionnaire'], function () {
+    $productId = filter_var($_POST['product_id'] ?? null, FILTER_VALIDATE_INT);
+    $collectionId = ($_POST['collection_id'] ?? '') !== ''
+        ? filter_var($_POST['collection_id'], FILTER_VALIDATE_INT)
+        : null;
+    if (!$productId || ($collectionId !== null && !$collectionId)) {
+        Flight::halt(400, 'Choisissez une collection valide.');
+    }
+
+    $model = new ProductModel(Flight::db());
+    $product = $model->getProduct((int) $productId);
+    if (!$product) {
+        Flight::halt(404, 'Produit introuvable.');
+    }
+    if (!$model->setProductCollection((int) $productId, $collectionId === null ? null : (int) $collectionId)) {
+        Flight::halt(400, 'La collection sélectionnée est invalide.');
+    }
+    Flight::redirect('/manager/products/' . rawurlencode($product['reference']) . '?collection_updated=1');
 }));
 Flight::route('POST /manager/products/shelf', $only(['gestionnaire'], function () {
     $productId = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
@@ -360,4 +406,20 @@ Flight::route('GET /admin/employees/@id:[0-9]+', $only(['admin'], function ($id)
         Flight::halt(404, 'Employé introuvable.');
     }
     Flight::render('admin/employee', ['employee' => $employee]);
+}));
+Flight::route('POST /admin/employees/delete', $only(['admin'], function () {
+    $employeeId = filter_var($_POST['employee_id'] ?? null, FILTER_VALIDATE_INT);
+    if (!$employeeId || ($_POST['confirm'] ?? '') !== '1') {
+        Flight::halt(400, 'Confirmez la suppression du compte employé.');
+    }
+
+    $result = (new AdminModel(Flight::db()))->deleteEmployee((int) $employeeId);
+    if ($result === 'not_found') {
+        Flight::halt(404, 'Compte employé introuvable.');
+    }
+    if ($result === 'last_in_role') {
+        Flight::redirect('/admin/employees/' . (int) $employeeId . '?error=last_in_role');
+        return;
+    }
+    Flight::redirect('/admin/employees?deleted=1');
 }));

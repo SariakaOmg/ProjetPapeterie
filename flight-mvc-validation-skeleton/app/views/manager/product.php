@@ -436,6 +436,8 @@ th {
 <?php if (isset($_GET['added']) && (int) $_GET['added'] > 0): ?>
 <p class="notice">Stock augmenté de <?= (int) $_GET['added'] ?> unité(s).</p>
 <?php endif; ?>
+<?php if (isset($_GET['promotion_updated'])): ?><p class="notice">La promotion a été associée à ce produit.</p><?php endif; ?>
+<?php if (isset($_GET['collection_updated'])): ?><p class="notice">La collection du produit a été mise à jour.</p><?php endif; ?>
 <p class="price">
 <?= number_format((float) $product['price'], 0, ',', ' ') ?> Ar
 </p>
@@ -452,20 +454,30 @@ th {
 <button class="button" type="submit" style="margin-top:12px">Mettre en rayon</button>
 </form>
 <div class="actions">
-<a class="button light" href="/manager/suppliers/order">Acheter au fournisseur</a>
-<a class="button light" href="/manager/promotions/new">Mettre en promotion</a>
-<a class="button light" href="/manager/discounts/new">Ajouter une réduction</a>
-</div>
-<div class="field" style="margin-top:16px">
-<label for="collection-id">Collection</label>
-<select id="collection-id" name="collection_id">
-<option value="">Choisir une collection</option>
-<?php foreach (($collections ?? []) as $collection): ?>
-<option value="<?= (int) $collection['id'] ?>"><?= htmlspecialchars($collection['name'], ENT_QUOTES, 'UTF-8') ?></option>
+<form method="post" action="/manager/products/promotion" class="field">
+<input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+<label for="promotion-id">Promotion existante</label>
+<select id="promotion-id" name="promotion_id" required>
+<option value="">Choisir une promotion</option>
+<?php foreach (($promotions ?? []) as $promotion): ?>
+<option value="<?= (int) $promotion['id'] ?>"><?= htmlspecialchars($promotion['titre'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($promotion['type_remise'] === 'montant' ? number_format((float) $promotion['valeur'], 0, ',', ' ') . ' Ar' : rtrim(rtrim(number_format((float) $promotion['valeur'], 2, ',', ' '), '0'), ',') . '%', ENT_QUOTES, 'UTF-8') ?></option>
 <?php endforeach; ?>
 </select>
-<button class="button outline" style="margin-top:8px">Mettre à jour la collection</button>
+<button class="button light" type="submit" style="margin-top:8px" <?= empty($promotions) ? 'disabled' : '' ?>>Associer la promotion</button>
+</form>
+<a class="button light" href="/manager/discounts/new">Ajouter une réduction</a>
 </div>
+<form method="post" action="/manager/products/collection" class="field" style="margin-top:16px">
+<input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+<label for="collection-id">Collection</label>
+<select id="collection-id" name="collection_id">
+<option value="">Aucune collection</option>
+<?php foreach (($collections ?? []) as $collection): ?>
+<option value="<?= (int) $collection['id'] ?>" <?= (int) ($currentCollectionId ?? 0) === (int) $collection['id'] ? 'selected' : '' ?>><?= htmlspecialchars($collection['name'], ENT_QUOTES, 'UTF-8') ?></option>
+<?php endforeach; ?>
+</select>
+<button class="button outline" type="submit" style="margin-top:8px">Mettre à jour la collection</button>
+</form>
 </section>
 </div>
 <footer class="footer">

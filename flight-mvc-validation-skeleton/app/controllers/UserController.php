@@ -7,7 +7,8 @@ class UserController
 {
     function showLoginPage()
     {
-        Flight::render('login', ['error' => null]);
+        $error = isset($_GET['disabled']) ? 'Ce compte a été désactivé. Contactez l’administrateur.' : null;
+        Flight::render('login', ['error' => $error]);
     }
 
     function Login()

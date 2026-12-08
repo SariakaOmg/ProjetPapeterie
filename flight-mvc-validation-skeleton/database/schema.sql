@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
     role TEXT DEFAULT 'utilisateur',
     telephone TEXT,
     salaire REAL,
-    photo TEXT
+    photo TEXT,
+    actif INTEGER NOT NULL DEFAULT 1
 );
 
 -- 2. Customer

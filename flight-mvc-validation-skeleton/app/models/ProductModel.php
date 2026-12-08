@@ -203,6 +203,83 @@ class ProductModel
         }
     }
 
+    public function getPromotions(): array
+    {
+        return $this->db->query(
+            'SELECT idPromotion AS id, titre, type_remise, valeur, date_debut, date_fin
+             FROM promotions WHERE actif = 1 ORDER BY date_debut DESC, titre ASC'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function assignPromotion(int $productId, int $promotionId): bool
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO product_promotions (idProduct, idPromotion)
+             SELECT :product, :promotion
+             WHERE EXISTS (SELECT 1 FROM products WHERE idProduct = :product_check)
+               AND EXISTS (SELECT 1 FROM promotions WHERE idPromotion = :promotion_check AND actif = 1)
+               AND NOT EXISTS (SELECT 1 FROM product_promotions WHERE idProduct = :product_exists AND idPromotion = :promotion_exists)'
+        );
+        $stmt->execute([
+            'product' => $productId,
+            'promotion' => $promotionId,
+            'product_check' => $productId,
+            'promotion_check' => $promotionId,
+            'product_exists' => $productId,
+            'promotion_exists' => $promotionId,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public function getProductCollectionId(int $productId): ?int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT idCollection FROM product_collections WHERE idProduct = :product ORDER BY idProduct_collections DESC LIMIT 1'
+        );
+        $stmt->execute(['product' => $productId]);
+        $collectionId = $stmt->fetchColumn();
+
+        return $collectionId === false ? null : (int) $collectionId;
+    }
+
+    public function setProductCollection(int $productId, ?int $collectionId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $productCheck = $this->db->prepare('SELECT 1 FROM products WHERE idProduct = :id');
+            $productCheck->execute(['id' => $productId]);
+            if (!$productCheck->fetchColumn()) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            if ($collectionId !== null) {
+                $collectionCheck = $this->db->prepare('SELECT 1 FROM collections WHERE idCollection = :id');
+                $collectionCheck->execute(['id' => $collectionId]);
+                if (!$collectionCheck->fetchColumn()) {
+                    $this->db->rollBack();
+                    return false;
+                }
+            }
+
+            $delete = $this->db->prepare('DELETE FROM product_collections WHERE idProduct = :product');
+            $delete->execute(['product' => $productId]);
+            if ($collectionId !== null) {
+                $insert = $this->db->prepare(
+                    'INSERT INTO product_collections (idProduct, idCollection) VALUES (:product, :collection)'
+                );
+                $insert->execute(['product' => $productId, 'collection' => $collectionId]);
+            }
+
+            $this->db->commit();
+            return true;
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+    }
+
     public function addToStock(int $id, int $quantity): bool
     {
         if ($id <= 0 || $quantity <= 0) {

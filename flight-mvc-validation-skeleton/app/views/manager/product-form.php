@@ -471,7 +471,6 @@ th {
 </div>
 <div class="actions">
 <button class="button">Enregistrer le produit</button>
-<a class="button light" href="/manager/suppliers/order">Commander au fournisseur</a>
 </div>
 </form>
 </section>

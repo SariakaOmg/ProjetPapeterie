@@ -2,6 +2,8 @@
 
 class OrderModel
 {
+    public const STATUSES = ['en attente', 'en cours', 'terminée', 'livrée', 'annulée'];
+
     private PDO $db;
 
     public function __construct(PDO $db)
@@ -105,8 +107,12 @@ class OrderModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function createOrderSimple(string $email, string $nom, string $date): int
+    public function createOrderSimple(string $email, string $nom, string $date, string $status = 'en attente'): int
     {
+        if (!in_array($status, self::STATUSES, true)) {
+            throw new InvalidArgumentException('Statut de commande invalide.');
+        }
+
         $stmt = $this->db->prepare('SELECT idCustomer FROM customers WHERE email = :email LIMIT 1');
         $stmt->execute(['email' => $email]);
         $idCustomer = $stmt->fetchColumn();
@@ -130,10 +136,20 @@ class OrderModel
         $insOrder->execute([
             'date' => $dateSql,
             'idCustomer' => $idCustomer,
-            'statut' => 'en attente',
+            'statut' => $status,
         ]);
 
         return (int) $this->db->lastInsertId();
+    }
+
+    public function updateOrderStatus(int $idOrder, string $status): bool
+    {
+        if ($idOrder <= 0 || !in_array($status, self::STATUSES, true)) {
+            return false;
+        }
+        $stmt = $this->db->prepare('UPDATE orders SET statut = :status WHERE idOrder = :id');
+        $stmt->execute(['status' => $status, 'id' => $idOrder]);
+        return $stmt->rowCount() > 0;
     }
 
     public function addOrderLine(int $idOrder, int $idProduct, int $qte): void

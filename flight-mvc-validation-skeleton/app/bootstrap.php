@@ -19,6 +19,7 @@ Flight::register('db', 'PDO', [
         'telephone' => 'TEXT',
         'salaire' => 'REAL',
         'photo' => 'TEXT',
+        'actif' => 'INTEGER NOT NULL DEFAULT 1',
     ];
 
     foreach ($requiredColumns as $column => $type) {

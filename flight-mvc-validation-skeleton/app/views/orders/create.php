@@ -439,6 +439,14 @@ th {
 <label for="order-date">Date de la commande</label>
 <input id="order-date" type="datetime-local" name="date" value="<?= date('Y-m-d\TH:i') ?>" required>
 </div>
+<div class="field">
+<label for="order-status">Statut de la commande</label>
+<select id="order-status" name="status" required>
+<?php foreach (OrderModel::STATUSES as $status): ?>
+<option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $status === 'en attente' ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8') ?></option>
+<?php endforeach; ?>
+</select>
+</div>
 </div>
 <div class="actions">
 <button class="button" type="submit">Créer la commande</button>

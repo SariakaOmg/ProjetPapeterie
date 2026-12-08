@@ -14,6 +14,17 @@ class RoleGuard
             exit;
         }
 
+        $userId = (int) ($user['idUser'] ?? $user['id'] ?? 0);
+        if ($userId > 0) {
+            $account = Flight::db()->prepare('SELECT COALESCE(actif, 1) FROM users WHERE idUser = :id');
+            $account->execute(['id' => $userId]);
+            if ((int) $account->fetchColumn() !== 1) {
+                unset($_SESSION['user']);
+                Flight::redirect('/login?disabled=1');
+                exit;
+            }
+        }
+
         $role = self::normalizeRole((string) $user['role']);
         if (!in_array($role, $allowedRoles, true)) {
             Flight::halt(403, 'Accès interdit : votre rôle ne permet pas de consulter cette page.');

@@ -66,7 +66,8 @@ class OrderController
         $_SESSION['current_order_id'] = $orderModel->createOrderSimple(
             trim($_POST['email'] ?? ''),
             trim($_POST['nom'] ?? ''),
-            trim($_POST['date'] ?? '')
+            trim($_POST['date'] ?? ''),
+            trim($_POST['status'] ?? 'en attente')
         );
 
         Flight::redirect('/orders/create');
@@ -82,5 +83,19 @@ class OrderController
         );
 
         Flight::redirect('/orders/create');
+    }
+
+    public function updateStatus(int $id): void
+    {
+        $status = trim($_POST['status'] ?? '');
+        if (!in_array($status, OrderModel::STATUSES, true)) {
+            Flight::halt(400, 'Choisissez un statut de commande valide.');
+        }
+        $model = new OrderModel(Flight::db());
+        if (!$model->getOrderById($id)) {
+            Flight::halt(404, 'Commande introuvable.');
+        }
+        $model->updateOrderStatus($id, $status);
+        Flight::redirect('/orders/detail/' . $id . '?status_updated=1');
     }
 }

@@ -432,38 +432,18 @@ th {
 <h1>
 <?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>
 </h1>
+<?php if (($_GET['error'] ?? '') === 'last_in_role'): ?><p class="notice">Impossible de supprimer ce compte : c’est le dernier membre actif de ce rôle.</p><?php endif; ?>
 <p class="muted">
 <?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>
 </p>
 <?php if (!empty($employee['telephone'])): ?><p>Téléphone : <?= htmlspecialchars($employee['telephone'], ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 <hr>
-<h2>Rémunération</h2>
-<p>Salaire mensuel : <strong>
-<?= htmlspecialchars($employee['salary_label'], ENT_QUOTES, 'UTF-8') ?>
-</strong>
-</p>
-<form method="post" action="/admin/employees/salary">
-<div class="form-grid">
-<div class="field">
-<label>Montant (Ar)</label>
-<input type="number" name="amount" min="1">
-</div>
-<div class="field">
-<label>Action</label>
-<select name="action">
-<option value="increase">Augmenter</option>
-<option value="decrease">Diminuer</option>
-</select>
-</div>
-</div>
-<button class="button" style="margin-top:12px">Mettre à jour le salaire</button>
-</form>
-<hr>
-<div class="notice">Avant de désactiver un compte, vérifiez qu’un autre membre assure ce rôle.</div>
+<div class="notice">La suppression est définitive. Le dernier membre actif de ce rôle ne peut pas être supprimé.</div>
 <form method="post" action="/admin/employees/delete">
+<input type="hidden" name="employee_id" value="<?= (int) $employee['id'] ?>">
 <label>
-<input type="checkbox" required> Je confirme la désactivation de ce compte.</label>
-<button class="button" style="background:#b33c55;margin-left:12px">Désactiver le compte</button>
+<input type="checkbox" name="confirm" value="1" required> Je confirme la suppression de ce compte.</label>
+<button class="button" type="submit" style="background:#b33c55;margin-left:12px">Supprimer le compte</button>
 </form>
 </section>
 </div>

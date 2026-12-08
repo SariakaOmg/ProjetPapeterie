@@ -424,8 +424,18 @@ th {
 <a class="muted" href="/orders/listeCommandes">← Retour aux commandes</a>
 <h1>Commande n° <?= (int) $order['idOrder'] ?></h1>
 <p class="sub">Client : <?= htmlspecialchars($order['customer'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($order['date'], ENT_QUOTES, 'UTF-8') ?></p>
+<?php if (isset($_GET['status_updated'])): ?><p class="notice">Le statut de la commande a été mis à jour.</p><?php endif; ?>
 <section class="panel">
 <div class="section-head"><h2>Articles commandés</h2><span class="status"><?= htmlspecialchars($order['statut'], ENT_QUOTES, 'UTF-8') ?></span></div>
+<form method="post" action="/orders/detail/<?= (int) $order['idOrder'] ?>/status" class="toolbar">
+<label for="order-status">Modifier le statut</label>
+<select id="order-status" name="status" required>
+<?php foreach (OrderModel::STATUSES as $status): ?>
+<option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $status === $order['statut'] ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8') ?></option>
+<?php endforeach; ?>
+</select>
+<button class="button" type="submit">Enregistrer le statut</button>
+</form>
 <table>
 <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Remise</th><th>Sous-total</th></tr></thead>
 <tbody>
