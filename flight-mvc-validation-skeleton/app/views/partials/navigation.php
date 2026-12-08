@@ -11,8 +11,11 @@ $publicNavigation = [
 
 $currentUser = $_SESSION['user'] ?? null;
 $currentRole = is_array($currentUser) ? RoleGuard::normalizeRole((string) ($currentUser['role'] ?? '')) : 'visiteur';
+$currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$roleArea = preg_match('#^/(manager|admin|orders)(/|$)#', $currentPath) === 1;
+$visitorOnly = !empty($_SESSION['visitor_mode']) && !$roleArea;
 
-switch ($currentRole) {
+switch ($visitorOnly ? 'visiteur' : $currentRole) {
     case 'gestionnaire':
         $nav = array_merge([
             ['Vue d’ensemble', '/manager'],

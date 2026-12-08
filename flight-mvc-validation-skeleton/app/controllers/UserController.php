@@ -17,6 +17,7 @@ class UserController
         }
 
         unset($_SESSION['user']);
+        unset($_SESSION['visitor_mode']);
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
 

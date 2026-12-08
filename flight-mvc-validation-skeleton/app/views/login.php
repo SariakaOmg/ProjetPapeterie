@@ -424,7 +424,7 @@ th {
 <button class="button" type="submit" style="width:100%">Se connecter →</button>
 </div>
 </form>
-<p class="muted">Vous visitez la boutique ? <a class="link" href="/">Retour à l’accueil visiteur</a></p>
+<p class="muted">Vous visitez la boutique ? <a class="link" href="/visitor">Retour à l’accueil visiteur</a></p>
 </section>
 </div>
 </body>

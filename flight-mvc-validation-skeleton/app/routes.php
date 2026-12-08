@@ -25,6 +25,13 @@ $only = function (array $roles, callable $handler): callable {
 };
 
 // Pages accessibles sans compte : le visiteur reste anonyme.
+Flight::route('GET /visitor', function () {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    $_SESSION['visitor_mode'] = true;
+    Flight::redirect('/');
+});
 Flight::route('GET /', function () {
     $products = new ProductModel(Flight::db());
     Flight::render('visitor/home', [
