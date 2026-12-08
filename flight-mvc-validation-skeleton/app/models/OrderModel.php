@@ -12,12 +12,112 @@ class OrderModel
     public function getAllOrders(): array
     {
         $sql = '
-            SELECT o.*
+            SELECT
+                o.idOrder,
+                o.date,
+                o.statut,
+                COALESCE(c.nom, c.email, \'Client inconnu\') AS customer
             FROM orders o
-            ORDER BY o.id DESC
+            LEFT JOIN customers c ON c.idCustomer = o.idCustomer
+            ORDER BY o.idOrder DESC
         ';
+
         $stmt = $this->db->query($sql);
 
         return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+    }
+
+    public function getOrderById(int $idOrder): ?array
+    {
+        $sql = '
+            SELECT
+                o.idOrder,
+                o.date,
+                o.statut,
+                o.idCustomer,
+                COALESCE(c.nom, \'Client inconnu\') AS customer,
+                c.email AS customer_email
+            FROM orders o
+            LEFT JOIN customers c ON c.idCustomer = o.idCustomer
+            WHERE o.idOrder = :idOrder
+            LIMIT 1
+        ';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['idOrder' => $idOrder]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $order ?: null;
+    }
+
+    public function getOrderLines(int $idOrder): array
+    {
+        $sql = '
+            SELECT
+                ol.idOrder_lines,
+                ol.idOrder,
+                ol.idProduct,
+                ol.qte,
+                COALESCE(p.produit, \'Produit inconnu\') AS produit,
+                COALESCE(p.prix, 0) AS prix,
+                COALESCE(r.remise, 0) AS remise
+            FROM order_lines ol
+            LEFT JOIN products p ON p.idProduct = ol.idProduct
+            LEFT JOIN order_line_remises olr ON olr.idOrder_lines = ol.idOrder_lines
+            LEFT JOIN remises r ON r.idRemise = olr.idRemise
+            WHERE ol.idOrder = :idOrder
+            ORDER BY ol.idOrder_lines ASC
+        ';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['idOrder' => $idOrder]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function createOrderSimple(string $email, string $nom, string $date): int
+    {
+        $stmt = $this->db->prepare('SELECT idCustomer FROM customers WHERE email = :email LIMIT 1');
+        $stmt->execute(['email' => $email]);
+        $idCustomer = $stmt->fetchColumn();
+
+        if (!$idCustomer) {
+            $insCustomer = $this->db->prepare('INSERT INTO customers (nom, email) VALUES (:nom, :email)');
+            $insCustomer->execute(['nom' => $nom, 'email' => $email]);
+            $idCustomer = (int) $this->db->lastInsertId();
+        } else {
+            $updCustomer = $this->db->prepare('UPDATE customers SET nom = :nom WHERE idCustomer = :id');
+            $updCustomer->execute(['nom' => $nom, 'id' => (int) $idCustomer]);
+            $idCustomer = (int) $idCustomer;
+        }
+
+        $dateSql = str_replace('T', ' ', $date);
+        if (strlen($dateSql) === 16) {
+            $dateSql .= ':00';
+        }
+
+        $insOrder = $this->db->prepare('INSERT INTO orders (date, idCustomer, statut) VALUES (:date, :idCustomer, :statut)');
+        $insOrder->execute([
+            'date' => $dateSql,
+            'idCustomer' => $idCustomer,
+            'statut' => 'en attente',
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function addOrderLine(int $idOrder, int $idProduct, int $qte): void
+    {
+        $stmt = $this->db->prepare('INSERT INTO order_lines (idOrder, idProduct, qte) VALUES (:idOrder, :idProduct, :qte)');
+        $stmt->execute([
+            'idOrder' => $idOrder,
+            'idProduct' => $idProduct,
+            'qte' => $qte,
+        ]);
+    }
+
+    public function getProducts(): array
+    {
+        return $this->db->query('SELECT idProduct, produit FROM products ORDER BY produit ASC')->fetchAll(PDO::FETCH_ASSOC);
     }
 }
