@@ -17,7 +17,7 @@ Les Choses a faire :
         - script des modifications de base qu'on a besoin dans les fonctions :
             - 
     - maquette : 
-    - 
+    - fonction : 
 
 UserFlow :
 Site tirer Exemple : https://mgstationery.mg/
@@ -33,13 +33,6 @@ Page Acceuil :
             - Page Inscription 
     - Bouton A propos 
             - page de notre societe
-    - Bouton Contact 
-            - Contact de notre societe 
-            - email de notre societe
-            - localisation
-            - possibilite d'envoie de message directement sur le site   
-                    - champs de message
-                    - numero de envoyeur 
     - page debut ouvert 
         - liste de produits promotion
         - liste de produits en remise / en solde 
@@ -47,11 +40,48 @@ Page Acceuil :
         - liste de nouveaute 
     - page de produit 
         - liste de tous les produits (un carte de produit : Nom, prix, categorie, statut : sold out, dispo, image de produit);
-        - triage de ces liste par critere( date , prix)
+        - triage de ces listes par critere( date , prix)
         - recherche de produits par nom 
-    - 
+
+Page de commande 
+        - formulaire Saisie du commande :
+        - 
+
+Page de Gestionnaire :
+        - page connexion :
+        - page de stock :   
+                - liste des produits dans le magasins : 
+                        - Reference 
+                        - Nom du produit
+                        - Etat : (Terminee, encore dispo, presque terminee)
+                        - Caractere : (Promotion, Reduction)
+                        - Prix : 
+                    - un bouton ajout de nouveaux produits
+
+                
+                - detail de produit :
+                    - Nom 
+                    - Image
+                    - Prix 
+                    - Nombre restant dans le stock
+                    - bouton Acheter aux fournisseurs
+                    - Saisi de nombre de produit a mettre dans le rayon
+                    - Bouton Mettre en promotion
+                    - Bouton Ajouter une reduction  (C est l admin qui decide le pourcentage de reduction)
+                
+                - Page ajout de nouveaux produits :
+                        - Formulaire : 
+                            - bouton commander par fournisseur 
+                            - Upload Image 
+                        - 
+                
+                - 
 
 
+Page de Admin :
+        - page de Connexion :
+        - Page d'inscription : 
+        -
 Fonctionnalite de Papeterie selon les pages :
     - Page Accueil :
         - 
