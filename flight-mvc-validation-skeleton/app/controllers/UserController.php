@@ -1,12 +1,15 @@
-<?php 
-    require_once __DIR__ . '/../models/UserModel.php';
-Class UserController{
+<?php
+
+require_once __DIR__ . '/../models/UserModel.php';
+
+class UserController
+{
     function showLoginPage()
     {
         Flight::render('auth/login', ['error' => null]);
     }
-    
-    function Login($db)
+
+    function Login()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -15,7 +18,7 @@ Class UserController{
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        $user = checkLogin($db, $email, $password);
+        $user = checkLogin(Flight::db(), $email, $password);
 
         if ($user) {
             $_SESSION['user'] = $user;
@@ -34,4 +37,3 @@ Class UserController{
         Flight::redirect('/login');
     }
 }
-?>
