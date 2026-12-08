@@ -50,8 +50,11 @@
     - Order Model : [ ETU004264 ]
     - Order Controller : [ ETU004264 ]
     
-- Userflow , Maquette , view [ ETU004067 ]
-- 
+- Mise en place de l'architecture de page (userflow) [ ETU004067 ]
+- Maquette de chaque page dans le views [ ETU004067 ]
+- Creattion des pages : [ ETU004067 ]
+    - css
+    - php 
 
 **Difficultés rencontrées :** …
 
