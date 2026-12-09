@@ -60,7 +60,7 @@
 **Difficultés rencontrées :** 
     - Connexion a la base
 
----
+----
 
 ## Étape 2 : Environnement
 
