@@ -209,14 +209,17 @@ h2 {
     padding:14px
 }
 .product-art {
-    height:140px;
+    width:100%;
+    aspect-ratio:1 / 1;
     display:grid;
     place-items:center;
     border-radius:12px;
     background:#f3f1f8;
     font-size:58px;
-    margin-bottom:12px
+    margin-bottom:12px;
+    overflow:hidden
 }
+.product-art img { display:block; width:100%; height:100%; padding:10px; object-fit:contain; border-radius:inherit }
 .product-name {
     font-weight:700
 }
@@ -441,7 +444,7 @@ th {
 <input class="search-input" type="search" name="q" value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit par nom…" aria-label="Rechercher un produit">
 <button class="search-submit" type="submit" aria-label="Lancer la recherche">→</button>
 </form>
-<span class="profile">♡ &nbsp; <a href="/panier">🛒 <?= array_sum($_SESSION['cart'] ?? []) ?></a> &nbsp; Bonjour !</span>
+<span class="profile">Bonjour !</span>
 </header>
 <section class="view-content">
 <h1>Nos produits</h1>
@@ -463,7 +466,7 @@ th {
 <div class="grid">
 <?php foreach (($products ?? []) as $p): ?>
 <article class="card">
-<div class="product-art">📚</div>
+<div class="product-art"><?php if (!empty($p['image'])): ?><img src="/<?= htmlspecialchars(ltrim($p['image'], '/'), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>"><?php else: ?>📚<?php endif; ?></div>
 <div class="product-name">
 <?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>
 </div>

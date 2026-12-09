@@ -349,11 +349,31 @@ class ProductModel
 
     private function applyDiscounts(array $products): array
     {
+        $assetByName = [
+            'stylo bille bleu' => 'stylo_bille_bleu.jpeg',
+            'stylo bille noir' => 'stylo_bille_noir.jpeg',
+            'cahier' => 'cahier.jpeg',
+            'ramette' => 'rametteA4.jpeg',
+            'classeur' => 'classeur.jpeg',
+            'colle baton' => 'colleBaton.jpeg',
+            'compas' => 'compas.jpeg',
+            'surligneur' => 'surligneur.jpeg',
+        ];
         foreach ($products as &$product) {
             $product['price'] = (float) $product['price'];
             $product['stock'] = (int) $product['stock'];
             if (empty($product['image']) || !is_file(__DIR__ . '/../../public/' . ltrim($product['image'], '/'))) {
                 $product['image'] = null;
+                $name = strtolower((string) ($product['name'] ?? ''));
+                foreach ($assetByName as $fragment => $filename) {
+                    if (str_contains($name, $fragment)) {
+                        $assetPath = 'assets/products/' . $filename;
+                        if (is_file(__DIR__ . '/../../public/' . $assetPath)) {
+                            $product['image'] = $assetPath;
+                        }
+                        break;
+                    }
+                }
             }
             $value = isset($product['promo_value']) ? (float) $product['promo_value'] : 0;
             if ($value <= 0) {

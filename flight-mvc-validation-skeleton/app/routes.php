@@ -81,64 +81,6 @@ Flight::route('GET /new-arrivals', function () {
 Flight::route('GET /about', function () {
     Flight::render('visitor/about');
 });
-Flight::route('GET /panier', function () {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-
-    $productModel = new ProductModel(Flight::db());
-    $items = [];
-    $total = 0;
-    foreach (($_SESSION['cart'] ?? []) as $productId => $quantity) {
-        $product = $productModel->getProduct((int) $productId);
-        if (!$product) {
-            continue;
-        }
-        $product['quantity'] = (int) $quantity;
-        $product['line_total'] = $product['price'] * $product['quantity'];
-        $total += $product['line_total'];
-        $items[] = $product;
-    }
-
-    Flight::render('visitor/cart', ['items' => $items, 'total' => $total]);
-});
-Flight::route('POST /cart/add', function () {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-
-    $productId = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
-    $quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
-    if (!$productId || !$quantity || $quantity < 1) {
-        Flight::halt(400, 'Choisissez un produit et une quantité valide.');
-    }
-
-    $product = (new ProductModel(Flight::db()))->getProduct((int) $productId);
-    if (!$product) {
-        Flight::halt(404, 'Produit introuvable.');
-    }
-
-    $cart = $_SESSION['cart'] ?? [];
-    $newQuantity = (int) ($cart[$productId] ?? 0) + (int) $quantity;
-    if ($newQuantity > (int) $product['stock']) {
-        Flight::halt(400, 'La quantité demandée dépasse le stock disponible.');
-    }
-
-    $cart[$productId] = $newQuantity;
-    $_SESSION['cart'] = $cart;
-    Flight::redirect('/produits/detail/' . (int) $productId . '?added=' . (int) $quantity);
-});
-Flight::route('POST /cart/remove', function () {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-
-    $productId = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
-    if ($productId && isset($_SESSION['cart'][$productId])) {
-        unset($_SESSION['cart'][$productId]);
-    }
-    Flight::redirect('/panier');
-});
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);

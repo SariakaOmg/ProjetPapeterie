@@ -119,14 +119,14 @@ INSERT INTO categories (cat) VALUES
 ('Geometrie & Dessin');
 
 INSERT INTO products (produit, idCategory, description, prix, stock, image) VALUES
-('Stylo bille bleu pointe moyenne', 1, 'Encre bleue fluide, corps transparent', 800, 120, 'assets/products/stylo-bleu.jpg'),
-('Stylo bille noir pointe moyenne', 1, 'Encre noire resistante, ecriture reguliere', 800, 95, 'assets/products/stylo-noir.jpg'),
-('Cahier 200 pages spirale A4', 2, 'Grands carreaux, couverture rigide', 6500, 45, 'assets/products/cahier-a4.jpg'),
-('Ramette papier A4 80g (500 feuilles)', 3, 'Papier blanc multifonction impression et copie', 27000, 18, 'assets/products/ramette-a4.jpg'),
-('Classeur a levier rigide A4', 4, 'Dos 75 mm avec porte-etiquette', 8500, 12, 'assets/products/classeur-a4.jpg'),
-('Colle baton 21g', 4, 'Formule sans solvant, collage propre', 2800, 30, 'assets/products/colle-21g.jpg'),
-('Compas metallique avec etui', 5, 'Reglage de precision avec mine de rechange', 5500, 15, 'assets/products/compas.jpg'),
-('Surligneur jaune fluo', 1, 'Pointe biseautee 1-5 mm', 2500, 25, 'assets/products/surligneur-jaune.jpg');
+('Stylo bille bleu pointe moyenne', 1, 'Encre bleue fluide, corps transparent', 800, 120, 'assets/products/stylo_bille_bleu.jpeg'),
+('Stylo bille noir pointe moyenne', 1, 'Encre noire resistante, ecriture reguliere', 800, 95, 'assets/products/stylo_bille_noir.jpeg'),
+('Cahier 200 pages spirale A4', 2, 'Grands carreaux, couverture rigide', 6500, 45, 'assets/products/cahier.jpeg'),
+('Ramette papier A4 80g (500 feuilles)', 3, 'Papier blanc multifonction impression et copie', 27000, 18, 'assets/products/rametteA4.jpeg'),
+('Classeur a levier rigide A4', 4, 'Dos 75 mm avec porte-etiquette', 8500, 12, 'assets/products/classeur.jpeg'),
+('Colle baton 21g', 4, 'Formule sans solvant, collage propre', 2800, 30, 'assets/products/colleBaton.jpeg'),
+('Compas metallique avec etui', 5, 'Reglage de precision avec mine de rechange', 5500, 15, 'assets/products/compas.jpeg'),
+('Surligneur jaune fluo', 1, 'Pointe biseautee 1-5 mm', 2500, 25, 'assets/products/surligneur.jpeg');
 
 INSERT INTO orders (date, idCustomer, statut) VALUES
 ('2026-12-02 09:15:00', 1, 'validee'),

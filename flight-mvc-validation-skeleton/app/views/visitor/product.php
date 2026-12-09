@@ -217,6 +217,7 @@ h2 {
     font-size:58px;
     margin-bottom:12px
 }
+.product-art img { width:100%; height:100%; object-fit:contain; border-radius:inherit }
 .product-name {
     font-weight:700
 }
@@ -441,7 +442,7 @@ th {
 <input class="search-input" type="search" name="q" value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit par nom…" aria-label="Rechercher un produit">
 <button class="search-submit" type="submit" aria-label="Lancer la recherche">→</button>
 </form>
-<span class="profile">♡ &nbsp; <a href="/panier">🛒 <?= array_sum($_SESSION['cart'] ?? []) ?></a> &nbsp; Bonjour !</span>
+<span class="profile">Bonjour !</span>
 </header>
 <section class="view-content">
 <p class="muted">
@@ -470,9 +471,6 @@ th {
 </p>
 <p class="muted">Catégorie : <?= htmlspecialchars($product['category'] ?? 'Non classé', ENT_QUOTES, 'UTF-8') ?>
 </p>
-<?php if (isset($_GET['added']) && (int) $_GET['added'] > 0): ?>
-<p class="notice"><?= (int) $_GET['added'] ?> article(s) ajouté(s) au panier. <a class="link" href="/panier">Voir le panier</a></p>
-<?php endif; ?>
 </section>
 </div>
 <footer class="footer">
