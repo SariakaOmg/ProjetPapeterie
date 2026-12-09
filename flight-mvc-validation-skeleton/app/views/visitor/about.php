@@ -456,7 +456,7 @@ th {
 <?php if (empty($_SESSION['user'])): ?>
 <a class="auth-action" href="/login">Connexion</a>
 <?php else: ?>
-<a class="auth-action" href="/logout">Déconnexion</a>
+<a class="auth-action" href="/logout" style="background:linear-gradient(120deg,#64748b,#475569);box-shadow:0 6px 16px rgba(71,85,105,.18)">Déconnexion</a>
 <?php endif; ?>
 </header>
 <section class="view-content">

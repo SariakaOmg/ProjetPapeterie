@@ -412,7 +412,7 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/logout">↗ Se déconnecter</a>
+<a class="nav" href="/logout" style="color:#fff;background:linear-gradient(120deg,#64748b,#475569);font-weight:700;box-shadow:0 6px 16px rgba(71,85,105,.18)">↗ Se déconnecter</a>
 </aside>
 <main class="main">
 <header class="top">
