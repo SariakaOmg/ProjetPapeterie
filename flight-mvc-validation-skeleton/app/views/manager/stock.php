@@ -197,6 +197,7 @@ h2 {
     font-size:58px;
     margin-bottom:12px
 }
+.stock-product-image { width:48px; height:48px; object-fit:contain; border-radius:8px; background:#f3f1f8 }
 .product-name {
     font-weight:700
 }
@@ -417,7 +418,7 @@ th {
 <main class="main">
 <header class="top">
 <div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
-<span class="profile">♡ &nbsp; 🛒 &nbsp; <?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
+<span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
 <div class="section-head">
@@ -442,6 +443,7 @@ th {
 <thead>
 <tr>
 <th>Référence</th>
+<th>Photo</th>
 <th>Produit</th>
 <th>Stock rayon</th>
 <th>État</th>
@@ -457,6 +459,7 @@ th {
 <td>
 <?= htmlspecialchars($p['reference'], ENT_QUOTES, 'UTF-8') ?>
 </td>
+<td><?php if (!empty($p['image'])): ?><img class="stock-product-image" src="/<?= htmlspecialchars(ltrim($p['image'], '/'), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?></td>
 <td>
 <?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>
 </td>
@@ -479,7 +482,7 @@ th {
 </td>
 </tr>
 <?php endforeach ?>
-<?php if (empty($products)): ?><tr><td colspan="7" class="muted">Aucun produit enregistré.</td></tr><?php endif; ?>
+<?php if (empty($products)): ?><tr><td colspan="8" class="muted">Aucun produit enregistré.</td></tr><?php endif; ?>
 </tbody>
 </table>
 </section>

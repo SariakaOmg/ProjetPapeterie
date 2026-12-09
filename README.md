@@ -1,6 +1,48 @@
-# ProjetPapeterie
-C'est une application de gestion de papeterie aidant les personnages. 
+# Papier & Plume — gestion de papeterie
 
-- un visiteurs entre -> il ajoute dans le panier (ajout de session panier : liste de produit dans le panier) -> il commande -> sans arreter l'application , il commande ses produits dans panier (les liste de produits dans le session seront preciser oe deja commander)
-- Si le visiteurs ajoute encore un produit dans le panier encore -> ajout de element dans le session avec comme status pas encore commander -> quand il commande se sera le meme utilisateur mais different commande meme panier(Un panier -> Un user) 
-- L'Utilisateur va recevoir -> le meme id ou numero client -> insere les 
+Application web PHP construite avec FlightPHP selon une architecture MVC. Elle permet de consulter le catalogue d’une papeterie et de gérer les produits, le stock, les promotions, les collections, les commandes et les comptes du personnel selon le rôle connecté.
+
+## Démarrer le projet
+
+Prérequis : PHP avec les extensions PDO et PDO SQLite, Composer, et une base SQLite.
+
+Depuis `flight-mvc-validation-skeleton/` :
+
+```bash
+composer install
+php -S localhost:8080 -t public
+```
+
+Ouvrir ensuite <http://localhost:8080>. La configuration ouvre `database/papeterie.sqlite`. Le schéma et les données de démonstration sont décrits dans `database/schema.sql`. Les photos du catalogue sont dans `assets/products/` et sont publiées depuis `public/assets/products/`.
+
+## Fonctionnement par rôle
+
+### Visiteur
+
+Le catalogue public est consultable sans connexion. L’accueil affiche les promotions, les meilleures ventes et les nouveautés. Le visiteur peut parcourir les catégories et collections, rechercher et trier les produits, consulter leur fiche et voir les informations de stock et de prix. Il n’y a pas de fonctionnalité de panier ni de commande en ligne.
+
+### Employé
+
+L’employé consulte les commandes, en crée une en saisissant les coordonnées du client, la date et le statut, puis ajoute les produits et quantités. Il peut ouvrir le détail d’une commande pour modifier son statut.
+
+### Gestionnaire
+
+Le gestionnaire consulte le tableau de bord des ventes par année, gère le stock et les produits, crée des collections et des promotions, puis associe une promotion existante ou une collection à un produit. Il peut aussi augmenter le stock en rayon.
+
+### Administrateur
+
+L’administrateur consulte le tableau de bord, crée des comptes employés ou gestionnaires et supprime des comptes depuis leur fiche. La suppression du dernier membre actif d’un rôle est bloquée.
+
+Les routes de gestion et d’administration vérifient le rôle côté serveur. Une navigation vers la boutique peut afficher le menu visiteur sans fermer la session du personnel.
+
+## Organisation du code
+
+- `app/routes.php` déclare les routes HTTP et applique les règles d’accès.
+- `app/controllers/` traite les actions des pages et formulaires.
+- `app/models/` contient les accès aux données SQLite.
+- `app/views/` contient les vues publiques, employé, gestionnaire et admin.
+- `app/middleware/RoleGuard.php` protège les pages réservées aux rôles.
+- `database/schema.sql` décrit les tables et les données initiales.
+- `public/index.php` est le point d’entrée web.
+
+Les formulaires en écriture utilisent des routes POST ; les listes et fiches utilisent des routes GET. Les mots de passe du personnel sont enregistrés sous forme hachée.

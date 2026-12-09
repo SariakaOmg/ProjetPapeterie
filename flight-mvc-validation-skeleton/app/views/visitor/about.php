@@ -441,7 +441,7 @@ th {
 <input class="search-input" type="search" name="q" value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit par nom…" aria-label="Rechercher un produit">
 <button class="search-submit" type="submit" aria-label="Lancer la recherche">→</button>
 </form>
-<span class="profile">♡ &nbsp; <a href="/panier">🛒 <?= array_sum($_SESSION['cart'] ?? []) ?></a> &nbsp; Bonjour !</span>
+<span class="profile">Bonjour !</span>
 </header>
 <section class="view-content">
 <section class="hero">
