@@ -439,9 +439,9 @@ th {
 <table>
 <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Remise</th><th>Sous-total</th></tr></thead>
 <tbody>
-<?php $total = 0; ?>
+<?php $total = (float) ($total ?? 0); ?>
 <?php foreach (($lines ?? []) as $line): ?>
-<?php $lineTotal = (float) $line['prix'] * (int) $line['qte'] - (float) $line['remise']; $total += max(0, $lineTotal); ?>
+<?php $lineTotal = (float) $line['prix'] * (int) $line['qte'] - (float) $line['remise']; ?>
 <tr>
 <td><?= htmlspecialchars($line['produit'], ENT_QUOTES, 'UTF-8') ?></td>
 <td><?= (int) $line['qte'] ?></td>
@@ -453,6 +453,7 @@ th {
 <?php if (empty($lines)): ?><tr><td colspan="5" class="muted">Cette commande ne contient encore aucun article.</td></tr><?php endif; ?>
 </tbody>
 </table>
+<?php require __DIR__ . '/../partials/pagination.php'; ?>
 <div class="section-head" style="margin-top:18px"><strong>Total</strong><strong><?= number_format($total, 0, ',', ' ') ?> Ar</strong></div>
 </section>
 </section>

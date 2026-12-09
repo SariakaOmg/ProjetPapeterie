@@ -9,20 +9,21 @@ class ProductModel
         $this->db = $db;
     }
 
-    public function getCatalog(string $search = '', string $sort = 'date', ?int $categoryId = null): array
+    public function getCatalog(string $search = '', string $sort = 'date', ?int $categoryId = null, ?int $limit = null, int $offset = 0): array
     {
         $orderBy = [
             'date' => 'p.idProduct DESC',
-            'price_asc' => 'p.prix ASC, p.produit ASC',
-            'price_desc' => 'p.prix DESC, p.produit ASC',
-            'name' => 'p.produit ASC',
+            'price_asc' => 'p.prix ASC, p.produit ASC, p.idProduct ASC',
+            'price_desc' => 'p.prix DESC, p.produit ASC, p.idProduct ASC',
+            'name' => 'p.produit ASC, p.idProduct ASC',
         ][$sort] ?? 'p.idProduct DESC';
 
         $where = [];
         $params = [];
         if ($search !== '') {
-            $where[] = '(p.produit LIKE :search OR p.description LIKE :search)';
-            $params['search'] = '%' . $search . '%';
+            $where[] = '(p.produit LIKE :search_name OR p.description LIKE :search_description)';
+            $params['search_name'] = '%' . $search . '%';
+            $params['search_description'] = '%' . $search . '%';
         }
         if ($categoryId !== null && $categoryId > 0) {
             $where[] = 'p.idCategory = :category';
@@ -32,46 +33,99 @@ class ProductModel
         $sql = $this->productSelect() .
             ($where ? ' WHERE ' . implode(' AND ', $where) : '') .
             ' ORDER BY ' . $orderBy;
+        if ($limit !== null) {
+            $sql .= ' LIMIT :limit OFFSET :offset';
+        }
         $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-
-        return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
-    }
-
-    public function getPromotionProducts(int $limit = 8): array
-    {
-        $sql = $this->productSelect() .
-            ' WHERE EXISTS (SELECT 1 FROM product_promotions pp
-                INNER JOIN promotions pr ON pr.idPromotion = pp.idPromotion
-                WHERE pp.idProduct = p.idProduct AND ' . $this->activePromotionCondition('pr') . ')' .
-            ' ORDER BY p.idProduct DESC LIMIT :limit';
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value);
+        }
+        if ($limit !== null) {
+            $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+            $stmt->bindValue(':offset', max(0, $offset), PDO::PARAM_INT);
+        }
         $stmt->execute();
 
         return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
-    public function getBestSellingProducts(int $limit = 8): array
+    public function countCatalog(string $search = '', ?int $categoryId = null): int
+    {
+        $where = [];
+        $params = [];
+        if ($search !== '') {
+            $where[] = '(produit LIKE :search_name OR description LIKE :search_description)';
+            $params['search_name'] = '%' . $search . '%';
+            $params['search_description'] = '%' . $search . '%';
+        }
+        if ($categoryId !== null && $categoryId > 0) {
+            $where[] = 'idCategory = :category';
+            $params['category'] = $categoryId;
+        }
+        $sql = 'SELECT COUNT(*) FROM products' . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function getPromotionProducts(int $limit = 8, int $offset = 0): array
+    {
+        $sql = $this->productSelect() .
+            ' WHERE EXISTS (SELECT 1 FROM product_promotions pp
+                INNER JOIN promotions pr ON pr.idPromotion = pp.idPromotion
+                WHERE pp.idProduct = p.idProduct AND ' . $this->activePromotionCondition('pr') . ')' .
+            ' ORDER BY p.idProduct DESC LIMIT :limit OFFSET :offset';
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function countPromotionProducts(): int
+    {
+        $stmt = $this->db->query(
+            'SELECT COUNT(DISTINCT p.idProduct) FROM products p
+             INNER JOIN product_promotions pp ON pp.idProduct = p.idProduct
+             INNER JOIN promotions pr ON pr.idPromotion = pp.idPromotion
+             WHERE ' . $this->activePromotionCondition('pr')
+        );
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function getBestSellingProducts(int $limit = 8, int $offset = 0): array
     {
         $sql = $this->productSelect() . '
             INNER JOIN order_lines ol ON ol.idProduct = p.idProduct
             INNER JOIN orders o ON o.idOrder = ol.idOrder
             WHERE LOWER(o.statut) NOT IN (\'annulee\', \'annulée\', \'annule\', \'annulé\')
             GROUP BY p.idProduct
-            ORDER BY SUM(ol.qte) DESC, p.produit ASC
-            LIMIT :limit';
+            ORDER BY SUM(ol.qte) DESC, p.produit ASC, p.idProduct ASC
+            LIMIT :limit OFFSET :offset';
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
         $stmt->execute();
 
         return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
-    public function getNewestProducts(int $limit = 8): array
+    public function countBestSellingProducts(): int
     {
-        $stmt = $this->db->prepare($this->productSelect() . ' ORDER BY p.idProduct DESC LIMIT :limit');
+        return (int) $this->db->query(
+            "SELECT COUNT(DISTINCT p.idProduct) FROM products p
+             INNER JOIN order_lines ol ON ol.idProduct = p.idProduct
+             INNER JOIN orders o ON o.idOrder = ol.idOrder
+             WHERE LOWER(o.statut) NOT IN ('annulee', 'annulée', 'annule', 'annulé')"
+        )->fetchColumn();
+    }
+
+    public function getNewestProducts(int $limit = 8, int $offset = 0): array
+    {
+        $stmt = $this->db->prepare($this->productSelect() . ' ORDER BY p.idProduct DESC LIMIT :limit OFFSET :offset');
         $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
         $stmt->execute();
 
         return $this->applyDiscounts($stmt->fetchAll(PDO::FETCH_ASSOC));
@@ -297,9 +351,9 @@ class ProductModel
         return $stmt->rowCount() > 0;
     }
 
-    public function getStockProducts(): array
+    public function getStockProducts(int $limit = 8, int $offset = 0): array
     {
-        $products = $this->getCatalog('', 'name');
+        $products = $this->getCatalog('', 'name', null, $limit, $offset);
         foreach ($products as &$product) {
             $product['reference'] = $product['reference'] ?: 'PAP-' . str_pad((string) $product['id'], 4, '0', STR_PAD_LEFT);
             $product['state'] = (int) $product['stock'] <= 0
@@ -317,9 +371,22 @@ class ProductModel
         return $this->db->query('SELECT idCategory AS id, cat AS name FROM categories ORDER BY cat ASC')->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getCollections(): array
+    public function getCollections(?int $limit = null, int $offset = 0): array
     {
-        return $this->db->query('SELECT idCollection AS id, nom AS name, description, date_debut, date_fin FROM collections ORDER BY nom ASC')->fetchAll(PDO::FETCH_ASSOC);
+        $sql = 'SELECT idCollection AS id, nom AS name, description, date_debut, date_fin FROM collections ORDER BY nom ASC, idCollection ASC';
+        if ($limit === null) {
+            return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        }
+        $stmt = $this->db->prepare($sql . ' LIMIT :limit OFFSET :offset');
+        $stmt->bindValue('limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countCollections(): int
+    {
+        return (int) $this->db->query('SELECT COUNT(*) FROM collections')->fetchColumn();
     }
 
     private function productSelect(): string

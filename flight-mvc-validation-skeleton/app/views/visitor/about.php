@@ -129,6 +129,19 @@ button,.button {
 .profile {
     font-weight:600
 }
+.auth-action {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 20px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#7138c7,#933ff0);
+    color:#fff;
+    font-weight:700;
+    box-shadow:0 5px 14px rgba(113,56,199,.25);
+    transition:transform .15s ease, box-shadow .15s ease
+}
+.auth-action:hover { transform:translateY(-1px); box-shadow:0 8px 18px rgba(113,56,199,.34) }
 .welcome {
     font-size:13px;
     color:var(--muted)
@@ -432,7 +445,6 @@ th {
 <?php endforeach; ?>
 <div class="spacer"></div>
 <span class="muted"><?= htmlspecialchars($role) ?></span>
-<a class="nav" href="/login">↗ Connexion</a>
 </aside>
 <main class="main">
 <header class="top">
@@ -441,7 +453,11 @@ th {
 <input class="search-input" type="search" name="q" value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit par nom…" aria-label="Rechercher un produit">
 <button class="search-submit" type="submit" aria-label="Lancer la recherche">→</button>
 </form>
-<span class="profile">Bonjour !</span>
+<?php if (empty($_SESSION['user'])): ?>
+<a class="auth-action" href="/login">Connexion</a>
+<?php else: ?>
+<a class="auth-action" href="/logout">Déconnexion</a>
+<?php endif; ?>
 </header>
 <section class="view-content">
 <section class="hero">

@@ -467,6 +467,7 @@ th {
 </tbody>
 </table>
 <?php endif; ?>
+<?php require __DIR__ . '/../partials/pagination.php'; ?>
 </section>
 </section>
 <footer class="footer">

@@ -126,7 +126,11 @@ INSERT INTO products (produit, idCategory, description, prix, stock, image) VALU
 ('Classeur a levier rigide A4', 4, 'Dos 75 mm avec porte-etiquette', 8500, 12, 'assets/products/classeur.jpeg'),
 ('Colle baton 21g', 4, 'Formule sans solvant, collage propre', 2800, 30, 'assets/products/colleBaton.jpeg'),
 ('Compas metallique avec etui', 5, 'Reglage de precision avec mine de rechange', 5500, 15, 'assets/products/compas.jpeg'),
-('Surligneur jaune fluo', 1, 'Pointe biseautee 1-5 mm', 2500, 25, 'assets/products/surligneur.jpeg');
+('Surligneur jaune fluo', 1, 'Pointe biseautee 1-5 mm', 2500, 25, 'assets/products/surligneur.jpeg'),
+('Gomme MAPED Duo-Gom bicolore', 1, ' Pour papier et surfaces plus résistantes', 2500, 50, 'assets/products/gomme.jpeg'),
+('Agrafeuse', 4, 'Agrafeuse avec base en plastique.', 5000, 20, 'assets/products/agrafeuse.jpeg');
+
+
 
 INSERT INTO orders (date, idCustomer, statut) VALUES
 ('2026-12-02 09:15:00', 1, 'validee'),

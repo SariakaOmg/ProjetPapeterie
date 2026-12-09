@@ -24,6 +24,16 @@ $only = function (array $roles, callable $handler): callable {
     };
 };
 
+$makePagination = function (int $total, int $page, int $perPage): array {
+    $params = $_GET;
+    unset($params['page']);
+    return [
+        'current' => $page,
+        'total' => max(1, (int) ceil($total / $perPage)),
+        'params' => $params,
+    ];
+};
+
 // Pages accessibles sans compte : le visiteur reste anonyme.
 Flight::route('GET /visitor', function () {
     if (session_status() === PHP_SESSION_NONE) {
@@ -41,15 +51,17 @@ Flight::route('GET /', function () {
         'newProducts' => $products->getNewestProducts(4),
     ]);
 });
-Flight::route('GET /produits', function () {
+Flight::route('GET /produits', function () use ($makePagination) {
     $products = new ProductModel(Flight::db());
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $search = trim((string) ($_GET['q'] ?? ''));
+    $sort = (string) ($_GET['sort'] ?? 'date');
+    $categoryId = isset($_GET['category']) ? (int) $_GET['category'] : null;
     Flight::render('visitor/products', [
-        'products' => $products->getCatalog(
-            trim($_GET['q'] ?? ''),
-            $_GET['sort'] ?? 'date',
-            isset($_GET['category']) ? (int) $_GET['category'] : null
-        ),
+        'products' => $products->getCatalog($search, $sort, $categoryId, $perPage, ($page - 1) * $perPage),
         'categories' => $products->getCategories(),
+        'pagination' => $makePagination($products->countCatalog($search, $categoryId), $page, $perPage),
     ]);
 });
 Flight::route('GET /produits/detail/@id:[0-9]+', function ($id) {
@@ -59,24 +71,46 @@ Flight::route('GET /produits/detail/@id:[0-9]+', function ($id) {
     }
     Flight::render('visitor/product', ['product' => $product]);
 });
-Flight::route('GET /collections', function () {
+Flight::route('GET /collections', function () use ($makePagination) {
     $products = new ProductModel(Flight::db());
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $categoryId = isset($_GET['category']) ? (int) $_GET['category'] : null;
     Flight::render('visitor/products', [
-        'products' => $products->getCatalog('', 'name', isset($_GET['category']) ? (int) $_GET['category'] : null),
+        'products' => $products->getCatalog('', 'name', $categoryId, $perPage, ($page - 1) * $perPage),
         'categories' => $products->getCategories(),
+        'pagination' => $makePagination($products->countCatalog('', $categoryId), $page, $perPage),
     ]);
 });
-Flight::route('GET /promotions', function () {
+Flight::route('GET /promotions', function () use ($makePagination) {
     $products = new ProductModel(Flight::db());
-    Flight::render('visitor/products', ['products' => $products->getPromotionProducts(100), 'categories' => $products->getCategories()]);
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    Flight::render('visitor/products', [
+        'products' => $products->getPromotionProducts($perPage, ($page - 1) * $perPage),
+        'categories' => $products->getCategories(),
+        'pagination' => $makePagination($products->countPromotionProducts(), $page, $perPage),
+    ]);
 });
-Flight::route('GET /best-sellers', function () {
+Flight::route('GET /best-sellers', function () use ($makePagination) {
     $products = new ProductModel(Flight::db());
-    Flight::render('visitor/products', ['products' => $products->getBestSellingProducts(100), 'categories' => $products->getCategories()]);
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    Flight::render('visitor/products', [
+        'products' => $products->getBestSellingProducts($perPage, ($page - 1) * $perPage),
+        'categories' => $products->getCategories(),
+        'pagination' => $makePagination($products->countBestSellingProducts(), $page, $perPage),
+    ]);
 });
-Flight::route('GET /new-arrivals', function () {
+Flight::route('GET /new-arrivals', function () use ($makePagination) {
     $products = new ProductModel(Flight::db());
-    Flight::render('visitor/products', ['products' => $products->getNewestProducts(100), 'categories' => $products->getCategories()]);
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    Flight::render('visitor/products', [
+        'products' => $products->getNewestProducts($perPage, ($page - 1) * $perPage),
+        'categories' => $products->getCategories(),
+        'pagination' => $makePagination($products->countCatalog(), $page, $perPage),
+    ]);
 });
 Flight::route('GET /about', function () {
     Flight::render('visitor/about');
@@ -119,11 +153,23 @@ Flight::route('GET /manager', $only(['gestionnaire'], function () {
         'sales' => $model->getAnnualProductSales($year),
     ]);
 }));
-Flight::route('GET /manager/stock', $only(['gestionnaire'], function () {
-    Flight::render('manager/stock', ['products' => (new ProductModel(Flight::db()))->getStockProducts()]);
+Flight::route('GET /manager/stock', $only(['gestionnaire'], function () use ($makePagination) {
+    $model = new ProductModel(Flight::db());
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    Flight::render('manager/stock', [
+        'products' => $model->getStockProducts($perPage, ($page - 1) * $perPage),
+        'pagination' => $makePagination($model->countCatalog(), $page, $perPage),
+    ]);
 }));
-Flight::route('GET /manager/products', $only(['gestionnaire'], function () {
-    Flight::render('manager/stock', ['products' => (new ProductModel(Flight::db()))->getStockProducts()]);
+Flight::route('GET /manager/products', $only(['gestionnaire'], function () use ($makePagination) {
+    $model = new ProductModel(Flight::db());
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    Flight::render('manager/stock', [
+        'products' => $model->getStockProducts($perPage, ($page - 1) * $perPage),
+        'pagination' => $makePagination($model->countCatalog(), $page, $perPage),
+    ]);
 }));
 Flight::route('GET /manager/products/new', $only(['gestionnaire'], function () {
     $model = new ProductModel(Flight::db());
@@ -296,11 +342,23 @@ Flight::route('POST /manager/promotions', $only(['gestionnaire'], function () {
     ]);
     Flight::redirect('/manager/promotions?created=1');
 }));
-Flight::route('GET /manager/collections', $only(['gestionnaire'], function () {
-    Flight::render('manager/collection-form', ['collections' => (new ProductModel(Flight::db()))->getCollections()]);
+Flight::route('GET /manager/collections', $only(['gestionnaire'], function () use ($makePagination) {
+    $model = new ProductModel(Flight::db());
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    Flight::render('manager/collection-form', [
+        'collections' => $model->getCollections($perPage, ($page - 1) * $perPage),
+        'pagination' => $makePagination($model->countCollections(), $page, $perPage),
+    ]);
 }));
-Flight::route('GET /manager/collections/new', $only(['gestionnaire'], function () {
-    Flight::render('manager/collection-form', ['collections' => (new ProductModel(Flight::db()))->getCollections()]);
+Flight::route('GET /manager/collections/new', $only(['gestionnaire'], function () use ($makePagination) {
+    $model = new ProductModel(Flight::db());
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    Flight::render('manager/collection-form', [
+        'collections' => $model->getCollections($perPage, ($page - 1) * $perPage),
+        'pagination' => $makePagination($model->countCollections(), $page, $perPage),
+    ]);
 }));
 Flight::route('POST /manager/collections', $only(['gestionnaire'], function () {
     $name = trim($_POST['nom'] ?? '');
@@ -336,8 +394,14 @@ Flight::route('GET /admin', $only(['admin'], function () {
         'recentOrders' => $admin->getRecentOrders(),
     ]);
 }));
-Flight::route('GET /admin/employees', $only(['admin'], function () {
-    Flight::render('admin/employees', ['employees' => (new AdminModel(Flight::db()))->getEmployees()]);
+Flight::route('GET /admin/employees', $only(['admin'], function () use ($makePagination) {
+    $model = new AdminModel(Flight::db());
+    $perPage = 8;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    Flight::render('admin/employees', [
+        'employees' => $model->getEmployees($perPage, ($page - 1) * $perPage),
+        'pagination' => $makePagination($model->countEmployees(), $page, $perPage),
+    ]);
 }));
 Flight::route('GET /admin/employees/new', $only(['admin'], function () {
     Flight::render('admin/employee-form');

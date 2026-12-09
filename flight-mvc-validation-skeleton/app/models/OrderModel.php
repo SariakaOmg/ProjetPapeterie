@@ -11,7 +11,7 @@ class OrderModel
         $this->db = $db;
     }
 
-    public function getAllOrders(): array
+    public function getAllOrders(int $limit = 8, int $offset = 0): array
     {
         $sql = '
             SELECT
@@ -27,11 +27,20 @@ class OrderModel
             LEFT JOIN products p ON p.idProduct = ol.idProduct
             GROUP BY o.idOrder
             ORDER BY o.idOrder DESC
+            LIMIT :limit OFFSET :offset
         ';
 
-        $stmt = $this->db->query($sql);
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue('limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        $stmt->execute();
 
         return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+    }
+
+    public function countAllOrders(): int
+    {
+        return (int) $this->db->query('SELECT COUNT(*) FROM orders')->fetchColumn();
     }
 
     public function getSalesYears(): array
@@ -82,7 +91,7 @@ class OrderModel
         return $order ?: null;
     }
 
-    public function getOrderLines(int $idOrder): array
+    public function getOrderLines(int $idOrder, int $limit = 8, int $offset = 0): array
     {
         $sql = '
             SELECT
@@ -99,12 +108,37 @@ class OrderModel
             LEFT JOIN remises r ON r.idRemise = olr.idRemise
             WHERE ol.idOrder = :idOrder
             ORDER BY ol.idOrder_lines ASC
+            LIMIT :limit OFFSET :offset
         ';
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['idOrder' => $idOrder]);
+        $stmt->bindValue('idOrder', $idOrder, PDO::PARAM_INT);
+        $stmt->bindValue('limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countOrderLines(int $idOrder): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM order_lines WHERE idOrder = :idOrder');
+        $stmt->execute(['idOrder' => $idOrder]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function getOrderTotal(int $idOrder): float
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COALESCE(SUM(MAX(0, ol.qte * COALESCE(p.prix, 0) - COALESCE(r.remise, 0))), 0)
+             FROM order_lines ol
+             LEFT JOIN products p ON p.idProduct = ol.idProduct
+             LEFT JOIN order_line_remises olr ON olr.idOrder_lines = ol.idOrder_lines
+             LEFT JOIN remises r ON r.idRemise = olr.idRemise
+             WHERE ol.idOrder = :idOrder'
+        );
+        $stmt->execute(['idOrder' => $idOrder]);
+        return (float) $stmt->fetchColumn();
     }
 
     public function createOrderSimple(string $email, string $nom, string $date, string $status = 'en attente'): int

@@ -474,6 +474,7 @@ th {
 <?php if (empty($employees)): ?><tr><td colspan="5" class="muted">Aucun membre du personnel enregistré.</td></tr><?php endif; ?>
 </tbody>
 </table>
+<?php require __DIR__ . '/../partials/pagination.php'; ?>
 </section>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;

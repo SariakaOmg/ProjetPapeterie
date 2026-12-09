@@ -9,15 +9,19 @@ class AdminModel
         $this->db = $db;
     }
 
-    public function getEmployees(): array
+    public function getEmployees(int $limit = 10, int $offset = 0): array
     {
-        $stmt = $this->db->query(
+        $stmt = $this->db->prepare(
             "SELECT idUser AS id, nom, prenom, email, role, salaire AS salary, photo
              FROM users
              WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
                AND COALESCE(actif, 1) = 1
-             ORDER BY role ASC, nom ASC, prenom ASC"
+             ORDER BY role ASC, nom ASC, prenom ASC, idUser ASC
+             LIMIT :limit OFFSET :offset"
         );
+        $stmt->bindValue('limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
+        $stmt->execute();
         $employees = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($employees as &$employee) {
@@ -32,6 +36,15 @@ class AdminModel
         unset($employee);
 
         return $employees;
+    }
+
+    public function countEmployees(): int
+    {
+        return (int) $this->db->query(
+            "SELECT COUNT(*) FROM users
+             WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
+               AND COALESCE(actif, 1) = 1"
+        )->fetchColumn();
     }
 
     public function getEmployee(int $id): ?array

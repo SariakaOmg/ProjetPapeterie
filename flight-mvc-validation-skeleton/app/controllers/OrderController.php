@@ -11,12 +11,19 @@ class OrderController
         }
 
         $orderModel = new OrderModel(Flight::db());
-        $orders = $orderModel->getAllOrders();
+        $perPage = 8;
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $orders = $orderModel->getAllOrders($perPage, ($page - 1) * $perPage);
         $user = $_SESSION['user'] ?? null;
 
         Flight::render('orders/list', [
             'orders' => $orders,
             'user' => $user,
+            'pagination' => [
+                'current' => $page,
+                'total' => max(1, (int) ceil($orderModel->countAllOrders() / $perPage)),
+                'params' => [],
+            ],
         ]);
     }
 
@@ -33,13 +40,21 @@ class OrderController
             Flight::halt(404, 'Commande introuvable.');
         }
 
-        $lines = $orderModel->getOrderLines($id);
+        $perPage = 8;
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $lines = $orderModel->getOrderLines($id, $perPage, ($page - 1) * $perPage);
         $user = $_SESSION['user'] ?? null;
 
         Flight::render('orders/detail', [
             'order' => $order,
             'lines' => $lines,
+            'total' => $orderModel->getOrderTotal($id),
             'user' => $user,
+            'pagination' => [
+                'current' => $page,
+                'total' => max(1, (int) ceil($orderModel->countOrderLines($id) / $perPage)),
+                'params' => [],
+            ],
         ]);
     }
 

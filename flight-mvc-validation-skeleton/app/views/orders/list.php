@@ -467,6 +467,7 @@ th {
 <?php if (empty($orders)): ?><tr><td colspan="6" class="muted">Aucune commande enregistrée.</td></tr><?php endif; ?>
 </tbody>
 </table>
+<?php require __DIR__ . '/../partials/pagination.php'; ?>
 </section>
 <footer class="footer">
 Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
