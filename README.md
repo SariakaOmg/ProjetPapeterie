@@ -35,6 +35,15 @@ L’administrateur consulte le tableau de bord, crée des comptes employés ou g
 
 Les routes de gestion et d’administration vérifient le rôle côté serveur. Une navigation vers la boutique peut afficher le menu visiteur sans fermer la session du personnel.
 
+
+### Comptes de demonstration
+|Role   |Email | Mot de passe|
+|-------|------|-------------|
+|Admin  | admin@papeterie.local| password|
+|Gestionnaire | gestionnaire@papeterie.local| password|
+|User  | employe@papeterie.local| password|
+
+
 ## Organisation du code
 
 - `app/routes.php` déclare les routes HTTP et applique les règles d’accès.
