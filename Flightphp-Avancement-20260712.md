@@ -12,7 +12,7 @@
 | Membre 2 (nom, prénom) | SariakaOmg |
 | ETU 2 (numéro étudiant du membre 2) | ETU004067 |
 | Contexte choisi (gargote, papeterie, autre) | papeterie |
-| Nom du projet | Papeterie |
+| Nom du projet | Papier&Plume |
 | Adresse du dépôt Git | https://github.com/SariakaOmg/ProjetPapeterie.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -22,15 +22,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | 2026-12-08 |
-| 2 | Environnement installé | À faire | 2026-12-07 |
-| 3 | Premier « Hello » avec Flight | À faire | 2026-12-08 |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | 2026-12-07 |
-| 5 | Modèle de données et base SQLite | À faire | 2026-12-07 |
-| 6 | Première entité de bout en bout (clients) | À faire | 2026-12-08 |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 1 | Organisation du binôme | Terminé | 2026-12-08 |
+| 2 | Environnement installé | Terminé | 2026-12-07 |
+| 3 | Premier « Hello » avec Flight | Terminé | 2026-12-08 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-07 |
+| 5 | Modèle de données et base SQLite | Terminé | 2026-12-07 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 2026-12-08 |
+| 7 | Authentification et rôles | Terminé | 2026-12-08 |
+| 8 | Maquettes et retours visuels | Terminé | 2026-12-08 |
+| 9 | Jalon de fin de séance | Terminé | 2026-09-08 |
 
 ---
 
@@ -81,9 +81,10 @@
 - [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-
 …
-
+- D'abord : l'utilisateur fait une action par exemple appeler sur un bouton
+- puis cette action est lié a une route, qui ensuite appelle une fonction dans le controller. Cette fonction utilise une fonction dans model pour pouvoir utiliser la base.
+- Enfin, la base renvoie les reponses de la fonction model qui a ete appele pour avoir la reponse de controller et envoie cette reponse vers le view qui va etre afficher dans le navigateur
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
