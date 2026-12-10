@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | mimikely352-ship-it |
+| ETU 1 (numéro étudiant du membre 1) | ETU004264 |
+| Membre 2 (user git) | SariakaOmg |
+| ETU 2 (numéro étudiant du membre 2) | ETU004067 |
+| Contexte choisi (gargote, papeterie, autre) | papeterie |
+| Nom du projet |  Papier&Plume |
+| Adresse du dépôt Git |  https://github.com/SariakaOmg/ProjetPapeterie.git  |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [X] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [X] Les rôles et la protection des routes fonctionnent
+- [X] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [X] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [X] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | À faire | … |    
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |

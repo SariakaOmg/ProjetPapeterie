@@ -39,7 +39,7 @@
 - [x] Contexte et nom du projet choisis
 - [x] Dépôt Git partagé créé, les deux membres y ont accès
 - [x] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 - conception de base [ ETU004264 et ETU004067 ]
@@ -59,6 +59,7 @@
 
 **Difficultés rencontrées :** 
     - Connexion a la base
+    - la gestion des roles
 
 ----
 
@@ -90,8 +91,8 @@
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -110,7 +111,7 @@
 ## Étape 5 : Modèle de données et base SQLite
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
 - [x] Base SQLite créée à partir des scripts
@@ -121,6 +122,8 @@
 …
 
 **Difficultés rencontrées :** …
+    - La definition des tables
+    - syntaxe
 
 ---
 
@@ -128,13 +131,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
+| Liste | [x] | 2026-12-09 | ETU004264 |
+| Pagination | [x] | 2026-12-09 | ETU004067 |
+| Détail | [x] | 2026-12-09 |les deux |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [x] | 2026-12-09 | les deux |
+| Modification | [x] | 2026-12-09 | ETU004067 |
+| Suppression avec confirmation | [x] | 2026-12-09 | ETU004067 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -149,30 +152,34 @@
 | Inscription | [x]  | 2026-12-08    | ETU004264 |
 | Connexion avec mot de passe haché | [x] | 2026-12-08 | ETU004264 |
 | Déconnexion | [x] | 2026-12-08 | ETU004264 |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Protection des pages selon le rôle | [x] | 2026-12-08 | ETU004067|
+| Contrôle des droits sur chaque route | [x] |2026-12-08 |ETU004067|
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
-
+Exemple: Dans le cote admin, supprimer un employe ou gestionnaire
+Resultat: le systeme demande a l'user de cocher la case pour valider la suppression
 …
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
-
+Couleur: derivee du violet (pour tous les genres: feminin, masculin)
+Polices: 
+    - DM Sans: pour le texte,titre et les boutons
+    - Playfair Display: pour les styles de texte comme "mille possibles"
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base
 
