@@ -11,19 +11,47 @@ class OrderController
         }
 
         $orderModel = new OrderModel(Flight::db());
+        $user = $_SESSION['user'] ?? [];
+        $userId = (int) ($user['idUser'] ?? $user['id'] ?? 0);
         $perPage = 8;
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $orders = $orderModel->getAllOrders($perPage, ($page - 1) * $perPage);
-        $user = $_SESSION['user'] ?? null;
+        $validDate = static function (string $date): bool {
+            $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+            return $parsed && $parsed->format('Y-m-d') === $date;
+        };
+        $status = trim((string) ($_GET['status'] ?? ''));
+        if (!in_array($status, OrderModel::STATUSES, true)) $status = '';
+        $dateFrom = trim((string) ($_GET['date_from'] ?? ''));
+        $dateTo = trim((string) ($_GET['date_to'] ?? ''));
+        if (!$validDate($dateFrom)) $dateFrom = '';
+        if (!$validDate($dateTo)) $dateTo = '';
+        if ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
+            $dateFrom = '';
+            $dateTo = '';
+        }
+        $sort = (string) ($_GET['sort'] ?? 'id');
+        if (!in_array($sort, ['id', 'date', 'customer', 'total', 'status'], true)) $sort = 'id';
+        $direction = ($_GET['direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
+        $filters = [
+            'status' => $status,
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
+            'q' => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80),
+            'sort' => $sort,
+            'direction' => $direction,
+        ];
+        $orders = $orderModel->getAllOrders($perPage, ($page - 1) * $perPage, $userId, $filters);
+        $paginationParams = array_filter($filters, static fn ($value) => $value !== '');
 
         Flight::render('orders/list', [
             'orders' => $orders,
             'user' => $user,
             'pagination' => [
                 'current' => $page,
-                'total' => max(1, (int) ceil($orderModel->countAllOrders() / $perPage)),
-                'params' => [],
+                'total' => max(1, (int) ceil($orderModel->countAllOrders($userId, $filters) / $perPage)),
+                'params' => $paginationParams,
             ],
+            'filters' => $filters,
         ]);
     }
 
@@ -34,7 +62,9 @@ class OrderController
         }
 
         $orderModel = new OrderModel(Flight::db());
-        $order = $orderModel->getOrderById($id);
+        $user = $_SESSION['user'] ?? [];
+        $userId = (int) ($user['idUser'] ?? $user['id'] ?? 0);
+        $order = $orderModel->getOrderById($id, $userId);
 
         if (!$order) {
             Flight::halt(404, 'Commande introuvable.');
@@ -43,12 +73,12 @@ class OrderController
         $perPage = 8;
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $lines = $orderModel->getOrderLines($id, $perPage, ($page - 1) * $perPage);
-        $user = $_SESSION['user'] ?? null;
 
         Flight::render('orders/detail', [
             'order' => $order,
             'lines' => $lines,
             'total' => $orderModel->getOrderTotal($id),
+            'products' => $orderModel->getProducts(),
             'user' => $user,
             'pagination' => [
                 'current' => $page,
@@ -82,6 +112,7 @@ class OrderController
             trim($_POST['email'] ?? ''),
             trim($_POST['nom'] ?? ''),
             trim($_POST['date'] ?? ''),
+            (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0),
             trim($_POST['status'] ?? 'en attente')
         );
 
@@ -90,27 +121,62 @@ class OrderController
 
     public function insertLine(): void
     {
+        if (session_status() === PHP_SESSION_NONE) session_start();
         $orderModel = new OrderModel(Flight::db());
+        $idOrder = (int) ($_POST['idOrder'] ?? 0);
+        $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
+        if (!$orderModel->getOrderById($idOrder, $userId)) Flight::halt(404, 'Commande introuvable.');
         $orderModel->addOrderLine(
-            (int) ($_POST['idOrder'] ?? 0),
+            $idOrder,
             (int) ($_POST['idProduct'] ?? 0),
             (int) ($_POST['qte'] ?? 1)
         );
 
-        Flight::redirect('/orders/create');
+        $_SESSION['current_order_id'] = $idOrder;
+        Flight::redirect('/orders/detail/' . $idOrder);
     }
 
     public function updateStatus(int $id): void
     {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
         $status = trim($_POST['status'] ?? '');
         if (!in_array($status, OrderModel::STATUSES, true)) {
             Flight::halt(400, 'Choisissez un statut de commande valide.');
         }
         $model = new OrderModel(Flight::db());
-        if (!$model->getOrderById($id)) {
+        if (!$model->getOrderById($id, $userId)) {
             Flight::halt(404, 'Commande introuvable.');
         }
         $model->updateOrderStatus($id, $status);
         Flight::redirect('/orders/detail/' . $id . '?status_updated=1');
+    }
+
+    public function updateLine(int $id): void
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $model = new OrderModel(Flight::db());
+        $line = Flight::db()->prepare('SELECT idOrder FROM order_lines WHERE idOrder_lines = :id');
+        $line->execute(['id' => $id]);
+        $orderId = (int) $line->fetchColumn();
+        $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
+        if (!$orderId || !$model->getOrderById($orderId, $userId)) Flight::halt(404, 'Ligne de commande introuvable.');
+        $quantity = filter_var($_POST['qte'] ?? null, FILTER_VALIDATE_INT);
+        if (!$quantity || $quantity < 1) Flight::halt(400, 'La quantité doit être supérieure à zéro.');
+        $model->updateOrderLine($id, $quantity);
+        Flight::redirect('/orders/detail/' . $orderId . '?updated=1');
+    }
+
+    public function deleteLine(int $id): void
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $model = new OrderModel(Flight::db());
+        $line = Flight::db()->prepare('SELECT idOrder FROM order_lines WHERE idOrder_lines = :id');
+        $line->execute(['id' => $id]);
+        $orderId = (int) $line->fetchColumn();
+        $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
+        if (!$orderId || !$model->getOrderById($orderId, $userId)) Flight::halt(404, 'Ligne de commande introuvable.');
+        $model->deleteOrderLine($id);
+        Flight::redirect('/orders/detail/' . $orderId . '?updated=1');
     }
 }

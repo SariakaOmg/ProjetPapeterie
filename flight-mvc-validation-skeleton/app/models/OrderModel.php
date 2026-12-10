@@ -11,8 +11,12 @@ class OrderModel
         $this->db = $db;
     }
 
-    public function getAllOrders(int $limit = 8, int $offset = 0): array
+    public function getAllOrders(int $limit = 8, int $offset = 0, ?int $userId = null, array $filters = []): array
     {
+        [$where, $parameters] = $this->orderFilters($userId, $filters);
+        $sortColumns = ['date' => 'o.date', 'id' => 'o.idOrder', 'total' => 'total', 'status' => 'o.statut', 'customer' => 'customer'];
+        $sort = $sortColumns[$filters['sort'] ?? 'id'] ?? 'o.idOrder';
+        $direction = ($filters['direction'] ?? 'desc') === 'asc' ? 'ASC' : 'DESC';
         $sql = '
             SELECT
                 o.idOrder AS id,
@@ -20,27 +24,59 @@ class OrderModel
                 o.statut AS status,
                 COALESCE(c.nom, c.email, \'Client inconnu\') AS customer,
                 COALESCE(SUM(ol.qte), 0) AS items,
-                COALESCE(SUM(ol.qte * p.prix), 0) AS total
+                COALESCE(SUM(MAX(0, ol.qte * COALESCE(p.prix, 0) - COALESCE(r.remise, 0))), 0) AS total
             FROM orders o
             LEFT JOIN customers c ON c.idCustomer = o.idCustomer
             LEFT JOIN order_lines ol ON ol.idOrder = o.idOrder
             LEFT JOIN products p ON p.idProduct = ol.idProduct
+            LEFT JOIN order_line_remises olr ON olr.idOrder_lines = ol.idOrder_lines
+            LEFT JOIN remises r ON r.idRemise = olr.idRemise
+            WHERE ' . implode(' AND ', $where) . '
             GROUP BY o.idOrder
-            ORDER BY o.idOrder DESC
+            ORDER BY ' . $sort . ' ' . $direction . ', o.idOrder DESC
             LIMIT :limit OFFSET :offset
         ';
 
         $stmt = $this->db->prepare($sql);
-        $stmt->bindValue('limit', max(1, $limit), PDO::PARAM_INT);
-        $stmt->bindValue('offset', max(0, $offset), PDO::PARAM_INT);
-        $stmt->execute();
+        $stmt->execute($parameters + ['limit' => max(1, $limit), 'offset' => max(0, $offset)]);
 
         return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
     }
 
-    public function countAllOrders(): int
+    public function countAllOrders(?int $userId = null, array $filters = []): int
     {
-        return (int) $this->db->query('SELECT COUNT(*) FROM orders')->fetchColumn();
+        [$where, $parameters] = $this->orderFilters($userId, $filters);
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM orders o LEFT JOIN customers c ON c.idCustomer = o.idCustomer WHERE ' . implode(' AND ', $where));
+        $stmt->execute($parameters);
+        return (int) $stmt->fetchColumn();
+    }
+
+    private function orderFilters(?int $userId, array $filters): array
+    {
+        $where = [];
+        $parameters = [];
+        if ($userId !== null) {
+            $where[] = 'o.idUser = :userId';
+            $parameters['userId'] = $userId;
+        }
+        if (!empty($filters['status'])) {
+            $where[] = 'o.statut = :status';
+            $parameters['status'] = $filters['status'];
+        }
+        if (!empty($filters['date_from'])) {
+            $where[] = 'date(o.date) >= :dateFrom';
+            $parameters['dateFrom'] = $filters['date_from'];
+        }
+        if (!empty($filters['date_to'])) {
+            $where[] = 'date(o.date) <= :dateTo';
+            $parameters['dateTo'] = $filters['date_to'];
+        }
+        if (!empty($filters['q'])) {
+            $where[] = '(c.nom LIKE :queryName OR c.email LIKE :queryEmail)';
+            $parameters['queryName'] = '%' . $filters['q'] . '%';
+            $parameters['queryEmail'] = '%' . $filters['q'] . '%';
+        }
+        return [$where ?: ['1 = 1'], $parameters];
     }
 
     public function getSalesYears(): array
@@ -68,7 +104,7 @@ class OrderModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getOrderById(int $idOrder): ?array
+    public function getOrderById(int $idOrder, ?int $userId = null): ?array
     {
         $sql = '
             SELECT
@@ -76,16 +112,17 @@ class OrderModel
                 o.date,
                 o.statut,
                 o.idCustomer,
+                o.idUser,
                 COALESCE(c.nom, \'Client inconnu\') AS customer,
                 c.email AS customer_email
             FROM orders o
             LEFT JOIN customers c ON c.idCustomer = o.idCustomer
-            WHERE o.idOrder = :idOrder
+            WHERE o.idOrder = :idOrder AND (:userId IS NULL OR o.idUser = :userId)
             LIMIT 1
         ';
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['idOrder' => $idOrder]);
+        $stmt->execute(['idOrder' => $idOrder, 'userId' => $userId]);
         $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return $order ?: null;
@@ -141,7 +178,7 @@ class OrderModel
         return (float) $stmt->fetchColumn();
     }
 
-    public function createOrderSimple(string $email, string $nom, string $date, string $status = 'en attente'): int
+    public function createOrderSimple(string $email, string $nom, string $date, int $userId, string $status = 'en attente'): int
     {
         if (!in_array($status, self::STATUSES, true)) {
             throw new InvalidArgumentException('Statut de commande invalide.');
@@ -166,10 +203,11 @@ class OrderModel
             $dateSql .= ':00';
         }
 
-        $insOrder = $this->db->prepare('INSERT INTO orders (date, idCustomer, statut) VALUES (:date, :idCustomer, :statut)');
+        $insOrder = $this->db->prepare('INSERT INTO orders (date, idCustomer, idUser, statut) VALUES (:date, :idCustomer, :idUser, :statut)');
         $insOrder->execute([
             'date' => $dateSql,
             'idCustomer' => $idCustomer,
+            'idUser' => $userId,
             'statut' => $status,
         ]);
 
@@ -188,12 +226,30 @@ class OrderModel
 
     public function addOrderLine(int $idOrder, int $idProduct, int $qte): void
     {
+        if ($idOrder <= 0 || $idProduct <= 0 || $qte <= 0) {
+            throw new InvalidArgumentException('Produit, commande et quantité doivent être valides.');
+        }
         $stmt = $this->db->prepare('INSERT INTO order_lines (idOrder, idProduct, qte) VALUES (:idOrder, :idProduct, :qte)');
         $stmt->execute([
             'idOrder' => $idOrder,
             'idProduct' => $idProduct,
             'qte' => $qte,
         ]);
+    }
+
+    public function updateOrderLine(int $idLine, int $qte): bool
+    {
+        if ($idLine <= 0 || $qte <= 0) return false;
+        $stmt = $this->db->prepare('UPDATE order_lines SET qte = :qte WHERE idOrder_lines = :id');
+        $stmt->execute(['qte' => $qte, 'id' => $idLine]);
+        return $stmt->rowCount() > 0;
+    }
+
+    public function deleteOrderLine(int $idLine): bool
+    {
+        $stmt = $this->db->prepare('DELETE FROM order_lines WHERE idOrder_lines = :id');
+        $stmt->execute(['id' => $idLine]);
+        return $stmt->rowCount() > 0;
     }
 
     public function getProducts(): array

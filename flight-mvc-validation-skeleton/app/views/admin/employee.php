@@ -98,14 +98,6 @@ button,.button {
     gap:18px;
     margin-bottom:24px
 }
-.search {
-    flex:1;
-    background:white;
-    border:1px solid var(--line);
-    padding:13px 16px;
-    border-radius:14px;
-    color:#8892a5
-}
 .profile {
     font-weight:600
 }
@@ -416,7 +408,6 @@ th {
 </aside>
 <main class="main">
 <header class="top">
-<div class="search">⌕ &nbsp; Rechercher un produit, une référence…</div>
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">

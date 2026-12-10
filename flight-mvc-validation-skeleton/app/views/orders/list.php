@@ -428,6 +428,16 @@ th {
 <h2>Historique</h2>
 <a class="button" href="/orders/create">+ Nouvelle commande</a>
 </div>
+<form method="get" action="/orders/listeCommandes" class="toolbar" style="flex-wrap:wrap">
+<input type="search" name="q" value="<?= htmlspecialchars($filters['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom ou e-mail du client" aria-label="Rechercher un client">
+<select name="status" aria-label="Filtrer par statut"><option value="">Tous les statuts</option><?php foreach (OrderModel::STATUSES as $status): ?><option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select>
+<label for="date-from">Du</label><input id="date-from" type="date" name="date_from" value="<?= htmlspecialchars($filters['date_from'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+<label for="date-to">Au</label><input id="date-to" type="date" name="date_to" value="<?= htmlspecialchars($filters['date_to'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+<select name="sort" aria-label="Trier par"><option value="id" <?= ($filters['sort'] ?? 'id') === 'id' ? 'selected' : '' ?>>Numéro</option><option value="date" <?= ($filters['sort'] ?? '') === 'date' ? 'selected' : '' ?>>Date</option><option value="customer" <?= ($filters['sort'] ?? '') === 'customer' ? 'selected' : '' ?>>Client</option><option value="total" <?= ($filters['sort'] ?? '') === 'total' ? 'selected' : '' ?>>Total</option><option value="status" <?= ($filters['sort'] ?? '') === 'status' ? 'selected' : '' ?>>Statut</option></select>
+<select name="direction" aria-label="Ordre de tri"><option value="desc" <?= ($filters['direction'] ?? 'desc') === 'desc' ? 'selected' : '' ?>>Décroissant</option><option value="asc" <?= ($filters['direction'] ?? '') === 'asc' ? 'selected' : '' ?>>Croissant</option></select>
+<button class="button" type="submit">Appliquer</button>
+<a class="button light" href="/orders/listeCommandes">Effacer</a>
+</form>
 <table>
 <thead>
 <tr>
@@ -464,7 +474,7 @@ th {
 </td>
 </tr>
 <?php endforeach ?>
-<?php if (empty($orders)): ?><tr><td colspan="6" class="muted">Aucune commande enregistrée.</td></tr><?php endif; ?>
+<?php if (empty($orders)): ?><tr><td colspan="6" class="muted">Aucune commande ne correspond à ces critères.</td></tr><?php endif; ?>
 </tbody>
 </table>
 <?php require __DIR__ . '/../partials/pagination.php'; ?>

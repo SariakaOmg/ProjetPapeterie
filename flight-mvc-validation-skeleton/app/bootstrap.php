@@ -32,6 +32,11 @@ Flight::register('db', 'PDO', [
     if (!in_array('reference', $productColumns, true)) {
         $pdo->exec('ALTER TABLE products ADD COLUMN reference TEXT');
     }
+
+    $orderColumns = $pdo->query('PRAGMA table_info(orders)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('idUser', $orderColumns, true)) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN idUser INTEGER REFERENCES users(idUser)');
+    }
 });
 
 Flight::set('flight.views.path', __DIR__ . '/views');

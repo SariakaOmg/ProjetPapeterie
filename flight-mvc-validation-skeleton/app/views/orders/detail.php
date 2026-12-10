@@ -425,6 +425,7 @@ th {
 <h1>Commande n° <?= (int) $order['idOrder'] ?></h1>
 <p class="sub">Client : <?= htmlspecialchars($order['customer'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($order['date'], ENT_QUOTES, 'UTF-8') ?></p>
 <?php if (isset($_GET['status_updated'])): ?><p class="notice">Le statut de la commande a été mis à jour.</p><?php endif; ?>
+<?php if (isset($_GET['updated'])): ?><p class="notice">La commande a été mise à jour et son total recalculé.</p><?php endif; ?>
 <section class="panel">
 <div class="section-head"><h2>Articles commandés</h2><span class="status"><?= htmlspecialchars($order['statut'], ENT_QUOTES, 'UTF-8') ?></span></div>
 <form method="post" action="/orders/detail/<?= (int) $order['idOrder'] ?>/status" class="toolbar">
@@ -437,24 +438,35 @@ th {
 <button class="button" type="submit">Enregistrer le statut</button>
 </form>
 <table>
-<thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Remise</th><th>Sous-total</th></tr></thead>
+<thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Remise</th><th>Sous-total</th><th>Actions</th></tr></thead>
 <tbody>
 <?php $total = (float) ($total ?? 0); ?>
 <?php foreach (($lines ?? []) as $line): ?>
 <?php $lineTotal = (float) $line['prix'] * (int) $line['qte'] - (float) $line['remise']; ?>
 <tr>
 <td><?= htmlspecialchars($line['produit'], ENT_QUOTES, 'UTF-8') ?></td>
-<td><?= (int) $line['qte'] ?></td>
+<td><?php if ((int) ($order['idUser'] ?? 0) === (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)): ?><form method="post" action="/orders/lines/<?= (int) $line['idOrder_lines'] ?>" style="display:flex;gap:6px;align-items:center"><input type="number" name="qte" min="1" value="<?= (int) $line['qte'] ?>" required style="width:75px;padding:8px;border:1px solid var(--line);border-radius:8px"><button type="submit" class="button light">Modifier</button></form><?php else: ?><?= (int) $line['qte'] ?><?php endif; ?></td>
 <td><?= number_format((float) $line['prix'], 0, ',', ' ') ?> Ar</td>
 <td><?= number_format((float) $line['remise'], 0, ',', ' ') ?> Ar</td>
 <td><?= number_format(max(0, $lineTotal), 0, ',', ' ') ?> Ar</td>
+<td><?php if ((int) ($order['idUser'] ?? 0) === (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)): ?><form method="post" action="/orders/lines/<?= (int) $line['idOrder_lines'] ?>/delete" onsubmit="return confirm('Retirer cette ligne ?')"><button type="submit" class="button outline">Retirer</button></form><?php endif; ?></td>
 </tr>
 <?php endforeach; ?>
-<?php if (empty($lines)): ?><tr><td colspan="5" class="muted">Cette commande ne contient encore aucun article.</td></tr><?php endif; ?>
+<?php if (empty($lines)): ?><tr><td colspan="6" class="muted">Cette commande ne contient encore aucun article.</td></tr><?php endif; ?>
 </tbody>
 </table>
 <?php require __DIR__ . '/../partials/pagination.php'; ?>
 <div class="section-head" style="margin-top:18px"><strong>Total</strong><strong><?= number_format($total, 0, ',', ' ') ?> Ar</strong></div>
+<?php if ((int) ($order['idUser'] ?? 0) === (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)): ?>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h2>Ajouter un article</h2>
+<form method="post" action="/orders/add-line" class="toolbar">
+<input type="hidden" name="idOrder" value="<?= (int) $order['idOrder'] ?>">
+<select name="idProduct" required><option value="">Choisir un produit</option><?php foreach (($products ?? []) as $product): ?><option value="<?= (int) $product['idProduct'] ?>"><?= htmlspecialchars($product['produit'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select>
+<input type="number" name="qte" min="1" value="1" required style="width:90px;padding:12px;border:1px solid var(--line);border-radius:10px">
+<button class="button" type="submit">Ajouter</button>
+</form>
+<?php endif; ?>
 </section>
 </section>
 <footer class="footer">

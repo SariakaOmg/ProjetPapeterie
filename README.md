@@ -23,7 +23,9 @@ Le catalogue public est consultable sans connexion. L’accueil affiche les prom
 
 ### Employé
 
-L’employé consulte les commandes, en crée une en saisissant les coordonnées du client, la date et le statut, puis ajoute les produits et quantités. Il peut ouvrir le détail d’une commande pour modifier son statut.
+L’employé consulte uniquement les commandes qu’il a créées. Il peut en modifier le statut et les lignes (ajout, quantité, suppression) ; le total est recalculé depuis les lignes et remises.
+
+Les employés et gestionnaires peuvent ouvrir « Mon compte » depuis leur navigation pour modifier leur nom et leur adresse e-mail, ou changer leur mot de passe en confirmant l’ancien.
 
 ### Gestionnaire
 

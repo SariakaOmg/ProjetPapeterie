@@ -12,7 +12,7 @@ $publicNavigation = [
 $currentUser = $_SESSION['user'] ?? null;
 $currentRole = is_array($currentUser) ? RoleGuard::normalizeRole((string) ($currentUser['role'] ?? '')) : 'visiteur';
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-$roleArea = preg_match('#^/(manager|admin|orders)(/|$)#', $currentPath) === 1;
+$roleArea = preg_match('#^/(manager|admin|orders|account)(/|$)#', $currentPath) === 1;
 $visitorOnly = !empty($_SESSION['visitor_mode']) && !$roleArea;
 
 switch ($visitorOnly ? 'visiteur' : $currentRole) {
@@ -23,12 +23,14 @@ switch ($visitorOnly ? 'visiteur' : $currentRole) {
             ['Produits', '/manager/products'],
             ['Collections magasin', '/manager/collections'],
             ['Promotions magasin', '/manager/promotions'],
+            ['Mon compte', '/account'],
         ], $publicNavigation);
         break;
 
     case 'employe':
         $nav = array_merge($publicNavigation, [
             ['Mes commandes', '/orders/listeCommandes'],
+            ['Mon compte', '/account'],
         ]);
         $role = 'Espace employé';
         break;

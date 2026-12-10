@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS orders (
     idOrder INTEGER PRIMARY KEY AUTOINCREMENT,
     date TEXT DEFAULT (datetime('now')),
     idCustomer INTEGER,
+    idUser INTEGER REFERENCES users(idUser),
     statut TEXT DEFAULT 'en attente'
 );
 

@@ -5,6 +5,57 @@ require_once __DIR__ . '/../middleware/RoleGuard.php';
 
 class UserController
 {
+    public function showAccount(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $user = $_SESSION['user'] ?? [];
+        $id = (int) ($user['idUser'] ?? $user['id'] ?? 0);
+        $account = (new UserModel(Flight::db()))->getAccount($id);
+        if (!$account) Flight::halt(404, 'Compte introuvable.');
+        unset($account['password']);
+        if (empty($_SESSION['account_csrf'])) $_SESSION['account_csrf'] = bin2hex(random_bytes(32));
+        Flight::render('account', ['account' => $account, 'csrf' => $_SESSION['account_csrf'], 'success' => isset($_GET['updated'])]);
+    }
+
+    public function updateAccount(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $user = $_SESSION['user'] ?? [];
+        $id = (int) ($user['idUser'] ?? $user['id'] ?? 0);
+        $csrf = (string) ($_POST['csrf'] ?? '');
+        if ($csrf === '' || !hash_equals((string) ($_SESSION['account_csrf'] ?? ''), $csrf)) {
+            Flight::halt(400, 'Le formulaire a expiré. Rechargez la page et réessayez.');
+        }
+
+        $nom = trim((string) ($_POST['nom'] ?? ''));
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $newPassword = (string) ($_POST['new_password'] ?? '');
+        $confirmation = (string) ($_POST['confirm_password'] ?? '');
+        $model = new UserModel(Flight::db());
+        $account = $model->getAccount($id);
+        if (!$account) Flight::halt(404, 'Compte introuvable.');
+
+        $error = null;
+        if (mb_strlen($nom) < 2) $error = 'Le nom doit contenir au moins 2 caractères.';
+        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $error = 'Saisissez une adresse e-mail valide.';
+        elseif ($model->emailUsedByAnotherUser($email, $id)) $error = 'Cette adresse e-mail est déjà utilisée.';
+        elseif ($newPassword !== '' && strlen($newPassword) < 8) $error = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+        elseif ($newPassword !== '' && $newPassword !== $confirmation) $error = 'La confirmation du mot de passe ne correspond pas.';
+        elseif ($newPassword !== '' && !password_verify((string) ($_POST['current_password'] ?? ''), (string) $account['password'])) $error = 'Le mot de passe actuel est incorrect.';
+
+        if ($error !== null) {
+            unset($account['password']);
+            Flight::render('account', ['account' => $account, 'csrf' => $_SESSION['account_csrf'], 'error' => $error]);
+            return;
+        }
+
+        $hash = $newPassword === '' ? null : password_hash($newPassword, PASSWORD_DEFAULT);
+        $model->updateAccount($id, $nom, $email, $hash);
+        $_SESSION['user']['nom'] = $nom;
+        $_SESSION['user']['email'] = $email;
+        Flight::redirect('/account?updated=1');
+    }
+
     function showLoginPage()
     {
         $error = isset($_GET['disabled']) ? 'Ce compte a été désactivé. Contactez l’administrateur.' : null;

@@ -132,9 +132,19 @@ Flight::route('GET /orders/detail/@id:[0-9]+', $only(['employe'], function ($id)
 Flight::route('POST /orders/detail/@id:[0-9]+/status', $only(['employe'], function ($id) use ($orderController) {
     $orderController->updateStatus((int) $id);
 }));
+Flight::route('POST /orders/lines/@id:[0-9]+', $only(['employe'], function ($id) use ($orderController) {
+    $orderController->updateLine((int) $id);
+}));
+Flight::route('POST /orders/lines/@id:[0-9]+/delete', $only(['employe'], function ($id) use ($orderController) {
+    $orderController->deleteLine((int) $id);
+}));
 Flight::route('GET /orders/create', $only(['employe'], [$orderController, 'showProducts']));
 Flight::route('POST /orders/create', $only(['employe'], [$orderController, 'insertOrder']));
 Flight::route('POST /orders/add-line', $only(['employe'], [$orderController, 'insertLine']));
+
+// Espace compte pour les employés et gestionnaires.
+Flight::route('GET /account', $only(['employe', 'gestionnaire'], [$userController, 'showAccount']));
+Flight::route('POST /account', $only(['employe', 'gestionnaire'], [$userController, 'updateAccount']));
 
 // Gestionnaire uniquement.
 Flight::route('GET /manager', $only(['gestionnaire'], function () {

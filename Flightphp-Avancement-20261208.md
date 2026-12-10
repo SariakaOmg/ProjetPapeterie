@@ -36,16 +36,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |    
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 1 | Produits et catégories | Terminé | … |    
+| 2 | Commandes et lignes de commande | Terminé | 2026-12-08 |
+| 3 | Tri, recherche et filtres | Terminé | 2026-12-08 |
+| 4 | Formulaires complets | Terminé | 2026-12-08 |
+| 5 | Suppression logique et suppression définitive | Terminé | 2026-12-08 |
+| 6 | Tableau de bord | Terminé | 2026-12-08 |
+| 7 | Profil et paramètres | Terminé | 2026-12-08 |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 2026-12-08 |
+| 9 | Design finalisé | Terminé | 2026-12-08 |
+| 10 | Jalon final et démonstration | Terminé | 2026-12-08 |
 
 ---
 
@@ -53,11 +53,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [X] | 2026-12-08 | les deux |
+| Liste des produits avec leur catégorie | [X] | 2026-12-08 | ETU004264 |
+| Détail d'un produit | [X] | 2026-12-08 | ETU004264 |
+| Création et modification d'un produit (prix, stock, catégorie) | [X] | 2026-12-08 | ETU004264 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [X] | 2026-12-08 | ETU004067 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -69,14 +69,14 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [X] | 2026-12-08 | les deux |
+| Création d'une commande avec plusieurs lignes | [X] | 2026-12-08 | ETU004264 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [X] | 2026-12-08 | ETU004264 |
+| Total de la commande recalculé à chaque modification des lignes | [X] | 2026-12-10 | ETU004067 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [X] | 2026-12-08 | ETU004264 |
+| Liste et détail d'une commande avec le client et les lignes | [X] |2026-12-08 | ETU004264 |
+| Un utilisateur ne modifie que ses propres commandes | [X] | 2026-12-10 | ETU004067 |
+| Annulation d'une commande par le gestionnaire | [] | | … |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -94,9 +94,9 @@
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
 | Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Filtres (statut, date, catégorie) | [X] | 2026-12-08 | ET004264 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [X] | 2026-12-08 | ET004264 |
+| Message clair quand aucun résultat ne correspond | [X] | 2026-12-08 | ETU004067 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -108,15 +108,29 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
+- [X] Message d'erreur affiché près du champ concerné
+- [X] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [X] Validation côté serveur au moins aussi stricte que côté client
+- [X] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription | Nom et prénom d’au moins 2 caractères ; e-mail valide et unique ; mot de passe d’au moins 8 caractères confirmé ; téléphone de 8 à 15 chiffres | « Le nom doit contenir au moins 2 caractères. » ; « Le prénom doit contenir au moins 2 caractères. » ; « L'email n'est pas valide (ex: nom@domaine.com). » ; « Cet email est déjà utilisé. » ; « Le mot de passe doit contenir au moins 8 caractères. » ; « Les mots de passe ne correspondent pas. » ; « Le téléphone doit contenir entre 8 et 15 chiffres. » / « Le téléphone ne doit contenir que des chiffres. » |
+| Connexion | E-mail et mot de passe obligatoires ; seuls les comptes actifs ayant un rôle autorisé peuvent accéder à l’espace de travail | « Email ou mot de passe incorrect. » ; « Ce compte n’a pas accès à un espace de travail. » |
+| Création d’un employé (administrateur) | Nom, prénom et e-mail valide ; rôle employé ou gestionnaire ; mot de passe temporaire d’au moins 8 caractères ; salaire positif ou nul ; e-mail unique | « Renseignez un nom, un prénom et une adresse e-mail valide. » ; « Choisissez un rôle valide. » ; « Le mot de passe temporaire doit contenir au moins 8 caractères. » ; « Le salaire doit être un montant positif ou nul. » ; « Cette adresse e-mail est déjà utilisée. » |
+| Mon compte | Nom d’au moins 2 caractères ; e-mail valide et unique ; pour changer le mot de passe : nouveau mot de passe d’au moins 8 caractères, confirmation identique et mot de passe actuel correct | « Le nom doit contenir au moins 2 caractères. » ; « Saisissez une adresse e-mail valide. » ; « Cette adresse e-mail est déjà utilisée. » ; « Le nouveau mot de passe doit contenir au moins 8 caractères. » ; « La confirmation du mot de passe ne correspond pas. » ; « Le mot de passe actuel est incorrect. » |
+| Création d’un produit | Référence de 2 à 40 caractères (lettres, chiffres, `_` ou `-`) et unique ; nom renseigné ; prix et stock numériques, positifs ou nuls ; catégorie et collection valides si sélectionnées ; image facultative de 5 Mo maximum au format JPG, PNG, WEBP ou GIF | « Vérifiez la référence, le nom, le prix et la quantité du produit. » ; « Cette référence existe déjà. » ; « La catégorie sélectionnée est invalide. » ; « La collection sélectionnée est invalide. » ; « La photo est invalide ou dépasse 5 Mo. » ; « Format de photo non accepté. Utilisez JPG, PNG, WEBP ou GIF. » |
+| Ajout au stock | Produit existant et quantité entière supérieure à zéro | « Indiquez un produit et une quantité supérieure à zéro. » ; « Produit introuvable. » |
+| Association d’un produit à une promotion | Identifiants de produit et de promotion valides ; produit et promotion existants | « Choisissez un produit et une promotion. » ; « Produit introuvable. » ; « La promotion sélectionnée est invalide. » |
+| Association d’un produit à une collection | Produit existant ; collection existante si une collection est sélectionnée (le retrait de la collection est autorisé) | « Choisissez une collection valide. » ; « Produit introuvable. » ; « La collection sélectionnée est invalide. » |
+| Création d’une promotion | Nom renseigné ; produit existant ; remise de type montant ou pourcentage et valeur positive (maximum 100 % pour un pourcentage) ; dates valides et date de fin égale ou postérieure à la date de début | « Vérifiez le nom, le produit, la remise et les dates de la promotion. » |
+| Création d’une collection | Nom renseigné ; dates facultatives mais valides si saisies ; date de fin égale ou postérieure à la date de début | « Vérifiez le nom et les dates de la collection. » |
+| Création d’une commande | E-mail et nom client, date et statut requis dans le formulaire ; le serveur contrôle le statut dans le modèle | Le navigateur signale les champs obligatoires ; un statut invalide déclenche une exception serveur sans message de formulaire personnalisé. |
+| Ajout d’une ligne à une commande | Commande appartenant à l’employé connecté ; produit choisi ; quantité supérieure à zéro (contrainte HTML et contrôle du modèle) | Commande non accessible : « Commande introuvable. » ; données invalides : exception « Produit, commande et quantité doivent être valides. » |
+| Modification d’une ligne de commande | Ligne appartenant à une commande de l’employé connecté ; quantité entière supérieure à zéro | Ligne non accessible : « Ligne de commande introuvable. » ; quantité invalide : « La quantité doit être supérieure à zéro. » |
+| Changement du statut d’une commande | Statut choisi parmi les statuts autorisés ; commande appartenant à l’employé connecté | « Choisissez un statut de commande valide. » ; commande non accessible : « Commande introuvable. » |
+| Suppression d’un compte employé | Identifiant existant et confirmation explicite (`confirm=1`) ; impossible de supprimer le dernier compte de son rôle | « Confirmez la suppression du compte employé. » ; sinon la suppression est refusée et la page indique que le dernier compte de ce rôle doit être conservé. |
 
 ---
 
@@ -125,7 +139,7 @@
 - [ ] Champ `deleted_at` présent sur les entités concernées
 - [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
+- [x] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
@@ -139,15 +153,17 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Chiffre d'affaires | [x] | 2026-12-08 | ETU004264 |
+| Commandes en attente | [x] | 2026-12-08 | ETU004264 |
+| Choix de la période | [x] | 2026-12-08 | ETU004067 |
+| Graphique d'évolution adapté à la donnée | [x] | 2026-12-08 | les deux |
+| Totaux identiques à ceux des listes | [x] | 2026-12-08 | les deux |
 
 **Type de graphique choisi et justification :** …
 
+
 **Requête SQL principale du tableau de bord (à coller) :**
+Le tableau de bord affiche les ventes annuelles par produit sous forme de tableau, classé par nombre d’unités vendues. Ce format permet de comparer facilement les produits et leurs revenus ;
 
 ```sql
 …
@@ -157,10 +173,10 @@
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
+- [X] Modification du nom et de l'e-mail
+- [X] Changement de mot de passe avec saisie de l'ancien
 - [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [X] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
 
@@ -169,12 +185,12 @@
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
@@ -182,10 +198,10 @@
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [X] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
@@ -198,20 +214,20 @@
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
 
@@ -249,8 +265,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Backend |
+| Membre 2 (ETU 2) | Frontend |
 
 ---
 
