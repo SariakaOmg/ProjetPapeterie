@@ -66,12 +66,18 @@
 ## Étape 2 : Environnement
 
 - [x] PHP installé (version : 8.3.35)
-- [x] Composer installé (version : …)
+- [x] Composer installé (version : 2.2.26)
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
+    - Difficultes: 
+        - version de php < 8.2 
+        - pas de composer
 
+    - Solution: 
+        - installer php 8.3
+        - installer composer
 ---
 
 ## Étape 3 : Premier « Hello » avec Flight
@@ -118,7 +124,18 @@
 - [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
-
+- users : cle
+- customers: cle
+- categories: cle
+- products: cle
+- orders: cle
+- order_lines: cle
+- collections: cle
+- product_collections: cle
+- promotions: cle
+- product_promotions: cle
+- remises: cle
+- order_line_remises: cle
 …
 
 **Difficultés rencontrées :** …
@@ -140,7 +157,10 @@
 | Suppression avec confirmation | [x] | 2026-12-09 | ETU004067 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
-
+- dans middleware/Roleguard: la gestion des authorisations des roles
+- dans models: function pour acceder a la base
+- dans controllers: appels des methodes des models
+- dans services: la gestion des erreurs dans l'inscription(ex: le hashage du mot de passe, le nombre de chiffres valide pour le telephone,...)
 …
 
 ---
@@ -209,8 +229,18 @@ Une ligne par séance de travail.
 ## Bilan du binôme
 
 **Points réussis :** …
+    - connexion
+    - gestion des roles
+    - pagination
+    - liste/filtrage/tri 
+    - suppression/modification
+    - details
+    - profil
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** 
+    - La gestion des roles(quel ecran affiche pour quel type de roles?)
+    - faire les authorisations
+
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
     - connexion de flight mvc avec sqlite
@@ -218,4 +248,5 @@ Une ligne par séance de travail.
     - comment sont les syntaxes a utiliser pour les insertions, select,... dans les models et Controller
     - comment passer les elements du post et get
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :**
+    - La gestion des roles
