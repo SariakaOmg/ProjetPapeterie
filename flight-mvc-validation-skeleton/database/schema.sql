@@ -131,6 +131,18 @@ INSERT INTO products (produit, idCategory, description, prix, stock, image) VALU
 ('Gomme MAPED Duo-Gom bicolore', 1, ' Pour papier et surfaces plus résistantes', 2500, 50, 'assets/products/gomme.jpeg'),
 ('Agrafeuse', 4, 'Agrafeuse avec base en plastique.', 5000, 20, 'assets/products/agrafeuse.jpeg');
 
+INSERT INTO products (produit, idCategory, description, prix, stock, image) VALUES
+('Stylo bille bleu pointe fine', 1, 'Stylo à encre bleue pour une écriture précise au quotidien.', 900, 80, 'assets/products/stylo_bille_bleu.jpeg'),
+('Stylo bille noir pointe fine', 1, 'Stylo à encre noire pour les notes et les documents.', 900, 75, 'assets/products/stylo_bille_noir.jpeg'),
+('Cahier de notes petit format', 2, 'Cahier compact pour prendre des notes en déplacement.', 3500, 40, 'assets/products/cahier.jpeg'),
+('Bloc de papier pour impression', 3, 'Papier blanc adapté à l’impression et aux travaux de bureau.', 12000, 25, 'assets/products/rametteA4.jpeg'),
+('Classeur de rangement bleu', 4, 'Classeur rigide pour ranger et organiser les documents.', 9000, 16, 'assets/products/classeur.jpeg'),
+('Colle bâton scolaire', 4, 'Colle propre et pratique pour les activités scolaires.', 2200, 35, 'assets/products/colleBaton.jpeg'),
+('Compas de géométrie', 5, 'Compas pour tracer des cercles et réaliser des exercices de géométrie.', 6000, 14, 'assets/products/compas.jpeg'),
+('Surligneur rose', 1, 'Surligneur à pointe biseautée pour mettre en évidence les textes.', 2500, 28, 'assets/products/surligneur.jpeg'),
+('Gomme blanche souple', 1, 'Gomme souple pour effacer les traits de crayon sans abîmer le papier.', 1800, 45, 'assets/products/gomme.jpeg'),
+('Agrafeuse de bureau compacte', 4, 'Agrafeuse compacte pour assembler les documents au bureau.', 5500, 18, 'assets/products/agrafeuse.jpeg');
+
 
 
 INSERT INTO orders (date, idCustomer, statut) VALUES

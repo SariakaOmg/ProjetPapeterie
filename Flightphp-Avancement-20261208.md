@@ -60,6 +60,8 @@
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [X] | 2026-12-08 | ETU004067 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
+- Les produits sont reliés aux catégories par idCategory, et les commandes à leur employé par idUser.
+- Le prix est un REAL et le stock un INTEGER, tous deux avec une valeur par défaut de 0.
 
 …
 
@@ -79,10 +81,13 @@
 | Annulation d'une commande par le gestionnaire | [] | | … |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
-
+- Le total est recalculé à partir des lignes : quantité × prix du produit, moins la remise.
+- Il est recalculé à chaque affichage après l’ajout, la modification ou la suppression d’une ligne.
+- Le prix unitaire n’est pas copié dans les lignes de commande du schéma actuel, le total utilise le prix courant du produit
 …
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
+- se connecter en un utilisateur , creer une commande, quand le commande est bien creer , se connecter avec un autre utilisateur : on ne voit pas dans cette utilisateurs les commandes creer par l'autre utilisateur. Seul l'admin peut voir le tout. 
 
 …
 
@@ -92,14 +97,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [X] | 2026-12-08 | les deux |
+| Recherche textuelle avec délai de déclenchement | [x] | 2026-12-08 | ET004264 |
 | Filtres (statut, date, catégorie) | [X] | 2026-12-08 | ET004264 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [X] | 2026-12-08 | ET004264 |
 | Message clair quand aucun résultat ne correspond | [X] | 2026-12-08 | ETU004067 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
-
+- Le formulaire de la liste des commandes envoie les critères en paramètres GET : client, statut, dates, colonne de tri et sens du tri.
+- Le contrôleur valide et normalise ces valeurs, puis les transmet au modèle avec l’identifiant de l’employé connecté.
+- Le modèle construit les filtres SQL avec des paramètres préparés, applique le tri autorisé et conserve les critères dans les liens de pagination.
 …
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
@@ -137,8 +144,8 @@
 ## Étape 5 : Suppression logique et suppression définitive
 
 - [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
 - [x] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
@@ -160,11 +167,22 @@
 | Totaux identiques à ceux des listes | [x] | 2026-12-08 | les deux |
 
 **Type de graphique choisi et justification :** …
+Le tableau de bord affiche les ventes annuelles par produit sous forme de tableau, classé par nombre d’unités vendues. Ce format permet de comparer facilement les produits et leurs revenus ;
 
 
 **Requête SQL principale du tableau de bord (à coller) :**
-Le tableau de bord affiche les ventes annuelles par produit sous forme de tableau, classé par nombre d’unités vendues. Ce format permet de comparer facilement les produits et leurs revenus ;
-
+SELECT
+    p.idProduct,
+    p.produit,
+    COALESCE(SUM(ol.qte), 0) AS units_sold,
+    COALESCE(SUM(ol.qte * p.prix), 0) AS revenue
+FROM orders o
+INNER JOIN order_lines ol ON ol.idOrder = o.idOrder
+INNER JOIN products p ON p.idProduct = ol.idProduct
+WHERE strftime('%Y', o.date) = :year
+  AND LOWER(o.statut) NOT IN ('annulee', 'annulée', 'annule', 'annulé')
+GROUP BY p.idProduct, p.produit
+ORDER BY units_sold DESC, p.produit ASC;
 ```sql
 …
 ```
@@ -179,7 +197,7 @@ Le tableau de bord affiche les ventes annuelles par produit sous forme de tablea
 - [X] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
-
+Je me suis connecte en tant que employe et je suis entreer dans l'onglet Mon Compte de bar de menu a gauche, et la dedans il n y a pas de changement de role juste nom, mot de passe et email
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
@@ -273,8 +291,14 @@ Une ligne par séance de travail.
 ## Bilan du binôme
 
 **Points réussis :** …
+- Les rôles et l’accès aux pages sont séparés
+- Les filtres et le tri des commandes facilitent leur recherche
+- Le total est recalculé après l’ajout, la modification ou la suppression d’une ligne
+- Les employés et gestionnaires peuvent modifier leur nom, leur e-mail et leur mot de passe depuis « Mon compte »
+- Les formulaires vérifient plusieurs données, comme les e-mails, les prix, les stocks et les mots de passe
 
 **Difficultés principales du projet :** …
+- relier correctement les commandes à leur employé et garder les totaux cohérents après la modification des lignes
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 

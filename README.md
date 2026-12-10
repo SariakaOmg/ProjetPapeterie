@@ -44,6 +44,8 @@ Les routes de gestion et d’administration vérifient le rôle côté serveur. 
 |Admin  | admin@papeterie.local| password|
 |Gestionnaire | gestionnaire@papeterie.local| password|
 |User  | employe@papeterie.local| password|
+|User  | employe@gmail.com      | password1|
+|Gestionnaire|gestion@gmail.com|password|
 
 
 ## Organisation du code
