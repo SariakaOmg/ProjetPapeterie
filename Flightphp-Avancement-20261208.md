@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | Terminé | … |    
+| 1 | Produits et catégories | Terminé | 2026-12-08 |    
 | 2 | Commandes et lignes de commande | Terminé | 2026-12-08 |
 | 3 | Tri, recherche et filtres | Terminé | 2026-12-08 |
 | 4 | Formulaires complets | Terminé | 2026-12-08 |
@@ -230,8 +230,8 @@ Je me suis connecte en tant que employe et je suis entreer dans l'onglet Mon Com
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
@@ -257,7 +257,10 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Produits et catégories | Gemini | Comment déclarer une route GET dans FlightPHP ? | Comparaison avec `app/routes.php` et ouverture de la page produits. | Adaptation de l'exemple aux noms de contrôleurs et d'URL du projet. |
+| Commandes | Gemini | Comment récupérer les valeurs d'un formulaire POST en PHP ? | Vérification avec le formulaire de commande et le contrôleur correspondant. | Conservation des champs et noms déjà utilisés dans le projet. |
+| Recherche et filtres | Gemini | Comment lire un filtre envoyé en GET ? | Vérification des paramètres dans l'URL et dans la liste filtrée. | Ajustement des noms de paramètres pour correspondre aux filtres existants. |
+| Base de données | Gemini | À quoi sert `PDO::prepare()` avec `execute()` ? | Vérification de la requête et de ses paramètres dans les modèles. | Utilisation des paramètres correspondant aux requêtes SQLite du projet. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -275,7 +278,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-08 |  | Produits, commandes, filtres et interface finalisés | Vérifier le dépôt et compléter la documentation. | |
+| 2026-12-10 |  | Total des commandes recalculé et accès aux commandes vérifié | Terminer les vérifications finales | |
 
 ---
 
