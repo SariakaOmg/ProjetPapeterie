@@ -37,7 +37,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | termine | … |
+| 1 | Mot de passe oublié | termine | 2026-12-11 |
 | 2 | Vérification de l'adresse e-mail | termine | 2026-12-10 |
 | 3 | Journal des actions sensibles |termine | 2026-12-09 |
 | 4 | Historique des changements de statut des commandes | À faire | 2026-12-11 |
