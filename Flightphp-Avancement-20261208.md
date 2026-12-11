@@ -29,7 +29,8 @@
 - [X] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
-
+  - gestion des roles
+  - gestion des regles de validation
 ---
 
 ## Vue d'ensemble
@@ -294,14 +295,14 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** 
 - Les rôles et l’accès aux pages sont séparés
 - Les filtres et le tri des commandes facilitent leur recherche
 - Le total est recalculé après l’ajout, la modification ou la suppression d’une ligne
 - Les employés et gestionnaires peuvent modifier leur nom, leur e-mail et leur mot de passe depuis « Mon compte »
 - Les formulaires vérifient plusieurs données, comme les e-mails, les prix, les stocks et les mots de passe
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** 
 - relier correctement les commandes à leur employé et garder les totaux cohérents après la modification des lignes
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …

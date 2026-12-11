@@ -104,7 +104,7 @@
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |--------|----------|-------------|--------------|----------------|
-| … | … | … | … | … |
+| …      | …        | …           | …            | …              |
 
 **Pistes de recherche traitées :**
 
