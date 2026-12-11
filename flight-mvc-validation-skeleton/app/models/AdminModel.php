@@ -15,7 +15,7 @@ class AdminModel
             "SELECT idUser AS id, nom, prenom, email, role, salaire AS salary, photo
              FROM users
              WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
-               AND COALESCE(actif, 1) = 1
+               AND COALESCE(actif, 1) = 1 AND deleted_at IS NULL
              ORDER BY role ASC, nom ASC, prenom ASC, idUser ASC
              LIMIT :limit OFFSET :offset"
         );
@@ -43,7 +43,7 @@ class AdminModel
         return (int) $this->db->query(
             "SELECT COUNT(*) FROM users
              WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
-               AND COALESCE(actif, 1) = 1"
+               AND COALESCE(actif, 1) = 1 AND deleted_at IS NULL"
         )->fetchColumn();
     }
 
@@ -53,7 +53,7 @@ class AdminModel
             "SELECT idUser AS id, nom, prenom, email, role, salaire AS salary, telephone, photo
              FROM users
              WHERE idUser = :id AND LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')
-               AND COALESCE(actif, 1) = 1
+               AND COALESCE(actif, 1) = 1 AND deleted_at IS NULL
              LIMIT 1"
         );
         $stmt->execute(['id' => $id]);
@@ -85,7 +85,7 @@ class AdminModel
         )->fetchColumn();
         $orders = $this->db->query('SELECT COUNT(*) FROM orders')->fetchColumn();
         $employees = $this->db->query(
-            "SELECT COUNT(*) FROM users WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager') AND COALESCE(actif, 1) = 1"
+            "SELECT COUNT(*) FROM users WHERE LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager') AND COALESCE(actif, 1) = 1 AND deleted_at IS NULL"
         )->fetchColumn();
         $products = $this->db->query('SELECT COUNT(*) FROM products')->fetchColumn();
 
@@ -142,7 +142,7 @@ class AdminModel
     {
         $employee = $this->db->prepare(
             "SELECT idUser, role FROM users
-             WHERE idUser = :id AND COALESCE(actif, 1) = 1
+             WHERE idUser = :id AND COALESCE(actif, 1) = 1 AND deleted_at IS NULL
                AND LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')"
         );
         $employee->execute(['id' => $id]);
@@ -155,16 +155,53 @@ class AdminModel
         $roles = $isManager ? ['gestionnaire', 'manager'] : ['utilisateur', 'employe', 'employé', 'employee'];
         $placeholders = implode(',', array_fill(0, count($roles), '?'));
         $count = $this->db->prepare(
-            "SELECT COUNT(*) FROM users WHERE COALESCE(actif, 1) = 1 AND LOWER(role) IN ($placeholders)"
+            "SELECT COUNT(*) FROM users WHERE COALESCE(actif, 1) = 1 AND deleted_at IS NULL AND LOWER(role) IN ($placeholders)"
         );
         $count->execute($roles);
         if ((int) $count->fetchColumn() <= 1) {
             return 'last_in_role';
         }
 
-        $delete = $this->db->prepare('DELETE FROM users WHERE idUser = :id AND COALESCE(actif, 1) = 1');
+        $delete = $this->db->prepare("UPDATE users SET deleted_at = datetime('now') WHERE idUser = :id AND COALESCE(actif, 1) = 1 AND deleted_at IS NULL");
         $delete->execute(['id' => $id]);
 
         return $delete->rowCount() > 0 ? 'deleted' : 'not_found';
+    }
+
+    public function getTrashEmployees(): array
+    {
+        return $this->db->query(
+            "SELECT idUser AS id, nom, prenom, email, role, deleted_at,
+                    datetime(deleted_at, '+30 days') AS expires_at
+             FROM users WHERE deleted_at IS NOT NULL
+             ORDER BY deleted_at DESC, idUser DESC"
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function restoreEmployee(int $id): bool
+    {
+        $stmt = $this->db->prepare('UPDATE users SET deleted_at = NULL WHERE idUser = :id AND deleted_at IS NOT NULL AND COALESCE(actif, 1) = 1');
+        $stmt->execute(['id' => $id]);
+        return $stmt->rowCount() > 0;
+    }
+
+    public function permanentlyDeleteEmployee(int $id): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('SELECT idUser FROM users WHERE idUser = :id AND deleted_at IS NOT NULL');
+            $stmt->execute(['id' => $id]);
+            if (!$stmt->fetchColumn()) {
+                $this->db->commit();
+                return false;
+            }
+            $this->db->prepare('UPDATE orders SET idUser = NULL WHERE idUser = :id')->execute(['id' => $id]);
+            $this->db->prepare('DELETE FROM users WHERE idUser = :id AND deleted_at IS NOT NULL')->execute(['id' => $id]);
+            $this->db->commit();
+            return true;
+        } catch (Throwable $error) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $error;
+        }
     }
 }

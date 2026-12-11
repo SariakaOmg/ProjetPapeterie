@@ -1,4 +1,4 @@
-<?php $title='Ajouter un membre'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Ajouter un membre'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Corbeille','/admin/trash']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>

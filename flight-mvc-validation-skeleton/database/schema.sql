@@ -11,7 +11,22 @@ CREATE TABLE IF NOT EXISTS users (
     telephone TEXT,
     salaire REAL,
     photo TEXT,
-    actif INTEGER NOT NULL DEFAULT 1
+    actif INTEGER NOT NULL DEFAULT 1,
+    deleted_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(idUser) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_limits (
+    email_hash TEXT PRIMARY KEY,
+    request_count INTEGER NOT NULL,
+    window_started_at TEXT NOT NULL
 );
 
 -- 2. Customer
@@ -54,6 +69,16 @@ CREATE TABLE IF NOT EXISTS order_lines (
     idOrder INTEGER,
     idProduct INTEGER,
     qte INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES orders(idOrder) ON DELETE CASCADE,
+    from_status TEXT,
+    to_status TEXT NOT NULL,
+    changed_by INTEGER REFERENCES users(idUser) ON DELETE SET NULL,
+    actor_role TEXT NOT NULL,
+    changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 7. Collection (ex. Rentrée scolaire, Bureau, Fêtes)

@@ -411,6 +411,9 @@ th {
 <?php if (!empty($error)): ?>
 <p class="notice" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
 <?php endif; ?>
+<?php if (!empty($success)): ?>
+<p class="notice" role="status"><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></p>
+<?php endif; ?>
 <form method="post" action="/login">
 <div class="field">
 <label for="email">Adresse e-mail</label>
@@ -420,6 +423,7 @@ th {
 <label for="password">Mot de passe</label>
 <input id="password" name="password" type="password" placeholder="••••••••" required>
 </div>
+<p class="muted" style="text-align:right;margin:0 0 16px"><a class="link" href="/forgot-password">Mot de passe oublié ?</a></p>
 <div class="actions">
 <button class="button" type="submit" style="width:100%">Se connecter →</button>
 </div>

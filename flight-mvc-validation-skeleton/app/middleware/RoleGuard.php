@@ -16,7 +16,7 @@ class RoleGuard
 
         $userId = (int) ($user['idUser'] ?? $user['id'] ?? 0);
         if ($userId > 0) {
-            $account = Flight::db()->prepare('SELECT COALESCE(actif, 1) FROM users WHERE idUser = :id');
+            $account = Flight::db()->prepare('SELECT COALESCE(actif, 1) FROM users WHERE idUser = :id AND deleted_at IS NULL');
             $account->execute(['id' => $userId]);
             if ((int) $account->fetchColumn() !== 1) {
                 unset($_SESSION['user']);

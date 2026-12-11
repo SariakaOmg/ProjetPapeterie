@@ -59,7 +59,8 @@ class UserController
     function showLoginPage()
     {
         $error = isset($_GET['disabled']) ? 'Ce compte a été désactivé. Contactez l’administrateur.' : null;
-        Flight::render('login', ['error' => $error]);
+        $success = isset($_GET['password_reset']) ? 'Votre mot de passe a été modifié. Vous pouvez vous connecter.' : null;
+        Flight::render('login', ['error' => $error, 'success' => $success]);
     }
 
     function Login()

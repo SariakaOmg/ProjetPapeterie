@@ -1,4 +1,4 @@
-<?php $title='Équipe'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Équipe'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Corbeille','/admin/trash']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
@@ -415,7 +415,7 @@ th {
 <div>
 <h1>Équipe</h1>
 <p class="sub">Gérez les comptes des employés et gestionnaires.</p>
-<?php if (isset($_GET['deleted'])): ?><p class="notice">Le compte employé a été supprimé.</p><?php endif; ?>
+<?php if (isset($_GET['deleted'])): ?><p class="notice">Le compte employé a été déplacé dans la corbeille.</p><?php endif; ?>
 <?php if (isset($_GET['created'])): ?><p class="notice">Le compte a été créé avec succès.</p><?php endif; ?>
 </div>
 <a class="button" href="/admin/employees/new">+ Ajouter un membre</a>

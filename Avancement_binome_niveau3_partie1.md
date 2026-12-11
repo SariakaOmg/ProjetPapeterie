@@ -37,21 +37,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-<<<<<<< HEAD
-| 1 | Mot de passe oublié | Terminé | 2026-12-11 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
-=======
 | 1 | Mot de passe oublié | termine | … |
 | 2 | Vérification de l'adresse e-mail | termine | 2026-12-10 |
 | 3 | Journal des actions sensibles |termine | 2026-12-09 |
 | 4 | Historique des changements de statut des commandes | À faire | 2026-12-11 |
 | 5 | Tests de sécurité de la partie 1 | termine | 2026-12-10 |
 | 6 | Jalon de la partie 1 | termine | 2026-12-10 |
->>>>>>> 98db7c7e215daeab12cac212dedf71e8a46ef7e9
 
 ---
 

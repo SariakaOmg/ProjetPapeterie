@@ -1,4 +1,4 @@
-<?php $title='Administration'; $active='Vue d’ensemble'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Administration'; $active='Vue d’ensemble'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Corbeille','/admin/trash']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
@@ -448,7 +448,7 @@ th {
 <tbody>
 <?php foreach (($recentOrders ?? []) as $order): ?>
 <tr>
-<td>#<?= (int) $order['id'] ?></td>
+<td><a class="link" href="/admin/orders/<?= (int) $order['id'] ?>">#<?= (int) $order['id'] ?></a></td>
 <td><?= htmlspecialchars($order['customer'], ENT_QUOTES, 'UTF-8') ?></td>
 <td><?= htmlspecialchars($order['date'], ENT_QUOTES, 'UTF-8') ?></td>
 <td><span class="status"><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8') ?></span></td>

@@ -39,6 +39,7 @@ switch ($visitorOnly ? 'visiteur' : $currentRole) {
         $nav = array_merge([
             ['Tableau de bord', '/admin'],
             ['Employés', '/admin/employees'],
+            ['Corbeille', '/admin/trash'],
         ], $publicNavigation);
         break;
 

@@ -214,14 +214,51 @@ class OrderModel
         return (int) $this->db->lastInsertId();
     }
 
-    public function updateOrderStatus(int $idOrder, string $status): bool
+    public function updateOrderStatus(int $idOrder, string $status, int $actorId, string $actorRole): bool
     {
-        if ($idOrder <= 0 || !in_array($status, self::STATUSES, true)) {
+        if ($idOrder <= 0 || $actorId <= 0 || !in_array($status, self::STATUSES, true)) {
             return false;
         }
-        $stmt = $this->db->prepare('UPDATE orders SET statut = :status WHERE idOrder = :id');
-        $stmt->execute(['status' => $status, 'id' => $idOrder]);
-        return $stmt->rowCount() > 0;
+        $this->db->beginTransaction();
+        try {
+            $current = $this->db->prepare('SELECT statut FROM orders WHERE idOrder = :id');
+            $current->execute(['id' => $idOrder]);
+            $oldStatus = $current->fetchColumn();
+            if ($oldStatus === false || $oldStatus === $status) {
+                $this->db->commit();
+                return false;
+            }
+
+            $stmt = $this->db->prepare('UPDATE orders SET statut = :status WHERE idOrder = :id');
+            $stmt->execute(['status' => $status, 'id' => $idOrder]);
+            $history = $this->db->prepare('INSERT INTO order_status_history (order_id, from_status, to_status, changed_by, actor_role) VALUES (:order_id, :from_status, :to_status, :changed_by, :actor_role)');
+            $history->execute([
+                'order_id' => $idOrder,
+                'from_status' => $oldStatus,
+                'to_status' => $status,
+                'changed_by' => $actorId,
+                'actor_role' => $actorRole,
+            ]);
+            $this->db->commit();
+            return true;
+        } catch (Throwable $error) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $error;
+        }
+    }
+
+    public function getOrderStatusHistory(int $idOrder): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT h.from_status, h.to_status, h.actor_role, h.changed_at,
+                    COALESCE(NULLIF(TRIM(COALESCE(u.prenom, '') || ' ' || COALESCE(u.nom, '')), ''), 'Compte supprimé') AS actor_name
+             FROM order_status_history h
+             LEFT JOIN users u ON u.idUser = h.changed_by
+             WHERE h.order_id = :order_id
+             ORDER BY h.id DESC"
+        );
+        $stmt->execute(['order_id' => $idOrder]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function addOrderLine(int $idOrder, int $idProduct, int $qte): void

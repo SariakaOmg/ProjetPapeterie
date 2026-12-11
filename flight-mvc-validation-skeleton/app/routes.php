@@ -4,6 +4,7 @@ require_once __DIR__ . '/middleware/RoleGuard.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/PasswordResetController.php';
 require_once __DIR__ . '/models/ProductModel.php';
 require_once __DIR__ . '/models/AdminModel.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
@@ -123,6 +124,10 @@ Flight::route('POST /api/validate/register', ['AuthController', 'validateRegiste
 Flight::route('GET /login', [$userController, 'showLoginPage']);
 Flight::route('POST /login', [$userController, 'Login']);
 Flight::route('GET /logout', [$userController, 'Logout']);
+Flight::route('GET /forgot-password', ['PasswordResetController', 'showRequestForm']);
+Flight::route('POST /forgot-password', ['PasswordResetController', 'sendResetLink']);
+Flight::route('GET /reset-password', ['PasswordResetController', 'showResetForm']);
+Flight::route('POST /reset-password', ['PasswordResetController', 'resetPassword']);
 
 // Employés uniquement (le rôle « utilisateur » historique est normalisé en « employe »).
 Flight::route('GET /orders/listeCommandes', $only(['employe'], [$orderController, 'listeCommandes']));
@@ -131,6 +136,9 @@ Flight::route('GET /orders/detail/@id:[0-9]+', $only(['employe'], function ($id)
 }));
 Flight::route('POST /orders/detail/@id:[0-9]+/status', $only(['employe'], function ($id) use ($orderController) {
     $orderController->updateStatus((int) $id);
+}));
+Flight::route('GET /admin/orders/@id:[0-9]+', $only(['admin'], function ($id) use ($orderController) {
+    $orderController->adminDetail((int) $id);
 }));
 Flight::route('POST /orders/lines/@id:[0-9]+', $only(['employe'], function ($id) use ($orderController) {
     $orderController->updateLine((int) $id);
@@ -404,6 +412,37 @@ Flight::route('GET /admin', $only(['admin'], function () {
         'recentOrders' => $admin->getRecentOrders(),
     ]);
 }));
+Flight::route('GET /admin/trash', $only(['admin'], function () {
+    $model = new AdminModel(Flight::db());
+    Flight::render('admin/trash', [
+        'items' => $model->getTrashEmployees(),
+        'restored' => isset($_GET['restored']),
+        'deleted' => isset($_GET['permanently_deleted']),
+    ]);
+}));
+Flight::route('POST /admin/trash/restore', $only(['admin'], function () {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    $csrf = (string) ($_SESSION['admin_trash_csrf'] ?? '');
+    if ($csrf === '' || !hash_equals($csrf, (string) ($_POST['csrf'] ?? ''))) Flight::halt(400, 'Le formulaire a expiré. Rechargez la page.');
+    $id = filter_var($_POST['employee_id'] ?? null, FILTER_VALIDATE_INT);
+    if (!$id || !(new AdminModel(Flight::db()))->restoreEmployee((int) $id)) {
+        Flight::halt(404, 'Élément de la corbeille introuvable ou déjà supprimé.');
+    }
+    Flight::redirect('/admin/trash?restored=1');
+}));
+Flight::route('POST /admin/trash/delete', $only(['admin'], function () {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    $csrf = (string) ($_SESSION['admin_trash_csrf'] ?? '');
+    if ($csrf === '' || !hash_equals($csrf, (string) ($_POST['csrf'] ?? ''))) Flight::halt(400, 'Le formulaire a expiré. Rechargez la page.');
+    $id = filter_var($_POST['employee_id'] ?? null, FILTER_VALIDATE_INT);
+    if (!$id || ($_POST['confirm'] ?? '') !== '1') {
+        Flight::halt(400, 'Confirmez la suppression définitive.');
+    }
+    if (!(new AdminModel(Flight::db()))->permanentlyDeleteEmployee((int) $id)) {
+        Flight::halt(404, 'Élément de la corbeille introuvable.');
+    }
+    Flight::redirect('/admin/trash?permanently_deleted=1');
+}));
 Flight::route('GET /admin/employees', $only(['admin'], function () use ($makePagination) {
     $model = new AdminModel(Flight::db());
     $perPage = 8;
@@ -458,6 +497,9 @@ Flight::route('GET /admin/employees/@id:[0-9]+', $only(['admin'], function ($id)
     Flight::render('admin/employee', ['employee' => $employee]);
 }));
 Flight::route('POST /admin/employees/delete', $only(['admin'], function () {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    $csrf = (string) ($_SESSION['admin_trash_csrf'] ?? '');
+    if ($csrf === '' || !hash_equals($csrf, (string) ($_POST['csrf'] ?? ''))) Flight::halt(400, 'Le formulaire a expiré. Rechargez la page.');
     $employeeId = filter_var($_POST['employee_id'] ?? null, FILTER_VALIDATE_INT);
     if (!$employeeId || ($_POST['confirm'] ?? '') !== '1') {
         Flight::halt(400, 'Confirmez la suppression du compte employé.');

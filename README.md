@@ -15,6 +15,8 @@ php -S localhost:8080 -t public
 
 Ouvrir ensuite <http://localhost:8080>. La configuration ouvre `database/papeterie.sqlite`. Le schéma et les données de démonstration sont décrits dans `database/schema.sql`. Les photos du catalogue sont dans `assets/products/` et sont publiées depuis `public/assets/products/`.
 
+En mode développement (`APP_ENV` absent ou différent de `production`), la récupération du mot de passe affiche le lien de réinitialisation dans l’application, sans e-mail. En production (`APP_ENV=production`), elle l’envoie avec `mail()`. Le lien reste valable une heure ; configurez alors le transport de courriels PHP et `APP_BASE_URL`. `MAIL_FROM` peut définir l’adresse expéditrice. Ne laissez pas le mode développement activé sur un site public.
+
 ## Fonctionnement par rôle
 
 ### Visiteur
@@ -33,7 +35,7 @@ Le gestionnaire consulte le tableau de bord des ventes par année, gère le stoc
 
 ### Administrateur
 
-L’administrateur consulte le tableau de bord, crée des comptes employés ou gestionnaires et supprime des comptes depuis leur fiche. La suppression du dernier membre actif d’un rôle est bloquée.
+L’administrateur consulte le tableau de bord, crée des comptes employés ou gestionnaires et déplace les comptes supprimés dans la corbeille. Il peut les restaurer ou les supprimer définitivement. Les comptes de la corbeille sont purgés automatiquement après 30 jours, à la première connexion à la base suivant leur échéance. La suppression du dernier membre actif d’un rôle est bloquée.
 
 Les routes de gestion et d’administration vérifient le rôle côté serveur. Une navigation vers la boutique peut afficher le menu visiteur sans fermer la session du personnel.
 

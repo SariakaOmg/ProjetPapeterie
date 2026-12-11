@@ -1,5 +1,5 @@
 
-<?php $title='Détail de la commande'; $active='Mes commandes'; $role='Espace employé'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
+<?php $isAdminView = $isAdminView ?? false; $canManageOrder = $canManageOrder ?? false; $statusHistory = $statusHistory ?? []; $title='Détail de la commande'; $active = $isAdminView ? 'Vue d’ensemble' : 'Mes commandes'; $role = $isAdminView ? 'Espace administrateur' : 'Espace employé'; $nav = $isAdminView ? [['Vue d’ensemble','/admin'],['Équipe','/admin/employees']] : [['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
@@ -421,14 +421,15 @@ th {
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
-<a class="muted" href="/orders/listeCommandes">← Retour aux commandes</a>
+<a class="muted" href="<?= htmlspecialchars($backUrl ?? '/orders/listeCommandes', ENT_QUOTES, 'UTF-8') ?>">← Retour</a>
 <h1>Commande n° <?= (int) $order['idOrder'] ?></h1>
 <p class="sub">Client : <?= htmlspecialchars($order['customer'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($order['date'], ENT_QUOTES, 'UTF-8') ?></p>
 <?php if (isset($_GET['status_updated'])): ?><p class="notice">Le statut de la commande a été mis à jour.</p><?php endif; ?>
+<?php if (isset($_GET['status_unchanged'])): ?><p class="notice">La commande avait déjà ce statut.</p><?php endif; ?>
 <?php if (isset($_GET['updated'])): ?><p class="notice">La commande a été mise à jour et son total recalculé.</p><?php endif; ?>
 <section class="panel">
 <div class="section-head"><h2>Articles commandés</h2><span class="status"><?= htmlspecialchars($order['statut'], ENT_QUOTES, 'UTF-8') ?></span></div>
-<form method="post" action="/orders/detail/<?= (int) $order['idOrder'] ?>/status" class="toolbar">
+<?php if (!$isAdminView): ?><form method="post" action="/orders/detail/<?= (int) $order['idOrder'] ?>/status" class="toolbar">
 <label for="order-status">Modifier le statut</label>
 <select id="order-status" name="status" required>
 <?php foreach (OrderModel::STATUSES as $status): ?>
@@ -436,7 +437,7 @@ th {
 <?php endforeach; ?>
 </select>
 <button class="button" type="submit">Enregistrer le statut</button>
-</form>
+</form><?php endif; ?>
 <table>
 <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Remise</th><th>Sous-total</th><th>Actions</th></tr></thead>
 <tbody>
@@ -445,11 +446,11 @@ th {
 <?php $lineTotal = (float) $line['prix'] * (int) $line['qte'] - (float) $line['remise']; ?>
 <tr>
 <td><?= htmlspecialchars($line['produit'], ENT_QUOTES, 'UTF-8') ?></td>
-<td><?php if ((int) ($order['idUser'] ?? 0) === (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)): ?><form method="post" action="/orders/lines/<?= (int) $line['idOrder_lines'] ?>" style="display:flex;gap:6px;align-items:center"><input type="number" name="qte" min="1" value="<?= (int) $line['qte'] ?>" required style="width:75px;padding:8px;border:1px solid var(--line);border-radius:8px"><button type="submit" class="button light">Modifier</button></form><?php else: ?><?= (int) $line['qte'] ?><?php endif; ?></td>
+<td><?php if ($canManageOrder): ?><form method="post" action="/orders/lines/<?= (int) $line['idOrder_lines'] ?>" style="display:flex;gap:6px;align-items:center"><input type="number" name="qte" min="1" value="<?= (int) $line['qte'] ?>" required style="width:75px;padding:8px;border:1px solid var(--line);border-radius:8px"><button type="submit" class="button light">Modifier</button></form><?php else: ?><?= (int) $line['qte'] ?><?php endif; ?></td>
 <td><?= number_format((float) $line['prix'], 0, ',', ' ') ?> Ar</td>
 <td><?= number_format((float) $line['remise'], 0, ',', ' ') ?> Ar</td>
 <td><?= number_format(max(0, $lineTotal), 0, ',', ' ') ?> Ar</td>
-<td><?php if ((int) ($order['idUser'] ?? 0) === (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)): ?><form method="post" action="/orders/lines/<?= (int) $line['idOrder_lines'] ?>/delete" onsubmit="return confirm('Retirer cette ligne ?')"><button type="submit" class="button outline">Retirer</button></form><?php endif; ?></td>
+<td><?php if ($canManageOrder): ?><form method="post" action="/orders/lines/<?= (int) $line['idOrder_lines'] ?>/delete" onsubmit="return confirm('Retirer cette ligne ?')"><button type="submit" class="button outline">Retirer</button></form><?php endif; ?></td>
 </tr>
 <?php endforeach; ?>
 <?php if (empty($lines)): ?><tr><td colspan="6" class="muted">Cette commande ne contient encore aucun article.</td></tr><?php endif; ?>
@@ -457,7 +458,7 @@ th {
 </table>
 <?php require __DIR__ . '/../partials/pagination.php'; ?>
 <div class="section-head" style="margin-top:18px"><strong>Total</strong><strong><?= number_format($total, 0, ',', ' ') ?> Ar</strong></div>
-<?php if ((int) ($order['idUser'] ?? 0) === (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)): ?>
+<?php if ($canManageOrder): ?>
 <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
 <h2>Ajouter un article</h2>
 <form method="post" action="/orders/add-line" class="toolbar">
@@ -466,6 +467,18 @@ th {
 <input type="number" name="qte" min="1" value="1" required style="width:90px;padding:12px;border:1px solid var(--line);border-radius:10px">
 <button class="button" type="submit">Ajouter</button>
 </form>
+<?php endif; ?>
+</section>
+<section class="panel" style="margin-top:18px">
+<div class="section-head"><h2>Historique des changements de statut</h2></div>
+<?php if (empty($statusHistory)): ?>
+<p class="muted">Aucun changement de statut enregistré pour cette commande.</p>
+<?php else: ?>
+<table><thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Modifié par</th></tr></thead><tbody>
+<?php foreach ($statusHistory as $change): ?>
+<tr><td><?= htmlspecialchars($change['changed_at'], ENT_QUOTES, 'UTF-8') ?></td><td><?= htmlspecialchars($change['from_status'], ENT_QUOTES, 'UTF-8') ?></td><td><?= htmlspecialchars($change['to_status'], ENT_QUOTES, 'UTF-8') ?></td><td><?= htmlspecialchars($change['actor_name'] . ' (' . ucfirst($change['actor_role']) . ')', ENT_QUOTES, 'UTF-8') ?></td></tr>
+<?php endforeach; ?>
+</tbody></table>
 <?php endif; ?>
 </section>
 </section>

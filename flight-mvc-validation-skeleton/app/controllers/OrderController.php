@@ -61,10 +61,23 @@ class OrderController
             session_start();
         }
 
+        $user = $_SESSION['user'] ?? [];
+        $userId = (int) ($user['idUser'] ?? $user['id'] ?? 0);
+        $this->renderOrderDetail($id, $userId, false);
+    }
+
+    public function adminDetail(int $id): void
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $this->renderOrderDetail($id, null, true);
+    }
+
+    private function renderOrderDetail(int $id, ?int $ownerId, bool $admin): void
+    {
         $orderModel = new OrderModel(Flight::db());
         $user = $_SESSION['user'] ?? [];
         $userId = (int) ($user['idUser'] ?? $user['id'] ?? 0);
-        $order = $orderModel->getOrderById($id, $userId);
+        $order = $orderModel->getOrderById($id, $ownerId);
 
         if (!$order) {
             Flight::halt(404, 'Commande introuvable.');
@@ -80,6 +93,10 @@ class OrderController
             'total' => $orderModel->getOrderTotal($id),
             'products' => $orderModel->getProducts(),
             'user' => $user,
+            'statusHistory' => $orderModel->getOrderStatusHistory($id),
+            'isAdminView' => $admin,
+            'canManageOrder' => !$admin && (int) ($order['idUser'] ?? 0) === $userId,
+            'backUrl' => $admin ? '/admin' : '/orders/listeCommandes',
             'pagination' => [
                 'current' => $page,
                 'total' => max(1, (int) ceil($orderModel->countOrderLines($id) / $perPage)),
@@ -148,8 +165,11 @@ class OrderController
         if (!$model->getOrderById($id, $userId)) {
             Flight::halt(404, 'Commande introuvable.');
         }
-        $model->updateOrderStatus($id, $status);
-        Flight::redirect('/orders/detail/' . $id . '?status_updated=1');
+        $actorRole = class_exists('RoleGuard')
+            ? RoleGuard::normalizeRole((string) ($_SESSION['user']['role'] ?? 'employe'))
+            : 'employe';
+        $changed = $model->updateOrderStatus($id, $status, $userId, $actorRole);
+        Flight::redirect('/orders/detail/' . $id . ($changed ? '?status_updated=1' : '?status_unchanged=1'));
     }
 
     public function updateLine(int $id): void

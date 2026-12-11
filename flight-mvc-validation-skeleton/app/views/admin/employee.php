@@ -1,4 +1,4 @@
-<?php $title='Détail employé'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees']]; $title = $title ?? 'Papier & Plume';
+<?php $title='Détail employé'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Corbeille','/admin/trash']]; if (empty($_SESSION['admin_trash_csrf'])) $_SESSION['admin_trash_csrf'] = bin2hex(random_bytes(32)); $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
@@ -429,12 +429,13 @@ th {
 </p>
 <?php if (!empty($employee['telephone'])): ?><p>Téléphone : <?= htmlspecialchars($employee['telephone'], ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 <hr>
-<div class="notice">La suppression est définitive. Le dernier membre actif de ce rôle ne peut pas être supprimé.</div>
+<div class="notice">Le compte sera déplacé dans la corbeille et supprimé définitivement après 30 jours. Le dernier membre actif de ce rôle ne peut pas être supprimé.</div>
 <form method="post" action="/admin/employees/delete">
+<input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['admin_trash_csrf'], ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" name="employee_id" value="<?= (int) $employee['id'] ?>">
 <label>
 <input type="checkbox" name="confirm" value="1" required> Je confirme la suppression de ce compte.</label>
-<button class="button" type="submit" style="background:#b33c55;margin-left:12px">Supprimer le compte</button>
+<button class="button" type="submit" style="background:#b33c55;margin-left:12px">Déplacer dans la corbeille</button>
 </form>
 </section>
 </div>
