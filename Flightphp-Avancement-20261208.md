@@ -310,7 +310,8 @@ Une ligne par séance de travail.
 **Difficultés principales du projet :** 
 - relier correctement les commandes à leur employé et garder les totaux cohérents après la modification des lignes
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :
+** Une route associe une adresse et une méthode HTTP à une action : `GET` sert à afficher les commandes, tandis que `POST` envoie les données d’un formulaire, par exemple pour créer une commande ou changer son statut. Le contrôleur vérifie les données reçues et les droits du compte, puis appelle le modèle. Le modèle utilise PDO et des requêtes préparées pour lire ou modifier la base SQLite, et la vue affiche le résultat.
 
 **Points à reprendre avec l'enseignant :** rien
 
