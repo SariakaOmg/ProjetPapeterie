@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 2026-12-11 |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 2026-12-11 | ETU004264 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 2026-12-11 | ETU004264 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 2026-12-11 | ET004067 |
+| Page de saisie du nouveau mot de passe | [x] | 2026-12-11 | ETU004264 |
+| Jeton à usage unique, invalidé après emploi | [x] | 2026-12-11 | ETU004067 |
+| Message identique que le compte existe ou non | [x] | 2026-12-11 | ETU004067 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-11 | ETU004264 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : une heure pour laisser le temps d'ouvrir le courriel tout en limitant la période où un lien intercepté pourrait être utilisé
+- Jeton stocké en clair ou haché, avec la raison : haché dans la base , seul le jeton brut transmis par courriel permet de retrouver la demande
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi reel avec la fonction PHP `mail()`. Le serveur doit etre configure pour acheminer les courriels (`APP_BASE_URL` et transport de courrier) ; l'envoi effectif reste a verifier dans cet environnement.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le jeton expire après une heure pour réduire le risque qu'un ancien lien soit réutilisé.
+Il est à usage unique : après le changement du mot de passe, la demande correspondante est supprimée.
+La base ne conserve que son empreinte SHA-256, et l'adresse est limitée à trois demandes par heure.
 
 ---
 
