@@ -408,7 +408,8 @@ th {
 </section>
 <section class="auth-form">
 
-        <h1>Créer un compte</h1>
+        <?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
+<h1>Créer un compte</h1>
 <p class="sub">Rejoignez notre communauté créative.</p>
 
           <?php if (!empty($success)): ?>
@@ -476,5 +477,6 @@ th {
 </script>
         </section>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

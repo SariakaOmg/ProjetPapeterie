@@ -420,6 +420,7 @@ th {
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
+<?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
 <h1>Créer une commande</h1>
 <p class="sub">Saisissez d’abord les informations du client, puis ajoutez les produits à la commande.</p>
 
@@ -442,7 +443,7 @@ th {
 <div class="field">
 <label for="order-status">Statut de la commande</label>
 <select id="order-status" name="status" required>
-<?php foreach (OrderModel::STATUSES as $status): ?>
+<?php foreach (OrderModel::EMPLOYEE_STATUSES as $status): ?>
 <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $status === 'en attente' ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8') ?></option>
 <?php endforeach; ?>
 </select>
@@ -491,5 +492,6 @@ Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 </footer>
 </main>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

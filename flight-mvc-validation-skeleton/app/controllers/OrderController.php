@@ -55,6 +55,25 @@ class OrderController
         ]);
     }
 
+    public function managerListeCommandes(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $model = new OrderModel(Flight::db());
+        $perPage = 10;
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $filters = ['sort' => 'id', 'direction' => 'desc'];
+        Flight::render('orders/list', [
+            'orders' => $model->getAllOrders($perPage, ($page - 1) * $perPage, null, $filters),
+            'pagination' => [
+                'current' => $page,
+                'total' => max(1, (int) ceil($model->countAllOrders(null, $filters) / $perPage)),
+                'params' => [],
+            ],
+            'filters' => $filters,
+            'managerView' => true,
+        ]);
+    }
+
     public function detail(int $id): void
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -72,7 +91,13 @@ class OrderController
         $this->renderOrderDetail($id, null, true);
     }
 
-    private function renderOrderDetail(int $id, ?int $ownerId, bool $admin): void
+    public function managerDetail(int $id): void
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $this->renderOrderDetail($id, null, false, true);
+    }
+
+    private function renderOrderDetail(int $id, ?int $ownerId, bool $admin, bool $manager = false): void
     {
         $orderModel = new OrderModel(Flight::db());
         $user = $_SESSION['user'] ?? [];
@@ -96,8 +121,9 @@ class OrderController
             'user' => $user,
             'statusHistory' => $orderModel->getOrderStatusHistory($id),
             'isAdminView' => $admin,
-            'canManageOrder' => !$admin && (int) ($order['idUser'] ?? 0) === $userId,
-            'backUrl' => $admin ? '/admin' : '/orders/listeCommandes',
+            'isManagerView' => $manager,
+            'canManageOrder' => !$admin && !$manager && (int) ($order['idUser'] ?? 0) === $userId,
+            'backUrl' => $admin ? '/admin' : ($manager ? '/manager/orders' : '/orders/listeCommandes'),
             'pagination' => [
                 'current' => $page,
                 'total' => max(1, (int) ceil($orderModel->countOrderLines($id) / $perPage)),
@@ -159,19 +185,35 @@ class OrderController
         if (session_status() === PHP_SESSION_NONE) session_start();
         $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
         $status = trim($_POST['status'] ?? '');
-        if (!in_array($status, OrderModel::STATUSES, true)) {
+        if (!in_array($status, OrderModel::EMPLOYEE_STATUSES, true)) {
             Flight::halt(400, 'Choisissez un statut de commande valide.');
         }
         $model = new OrderModel(Flight::db());
-        if (!$model->getOrderById($id, $userId)) {
+        $order = $model->getOrderById($id, $userId);
+        if (!$order) {
             renderNotFoundPage('Cette commande est introuvable ou vous n’êtes pas autorisé à la consulter.');
             return;
         }
+        if ($order['statut'] === 'annulée') Flight::halt(403, 'Seul le gestionnaire peut modifier une commande annulée.');
         $actorRole = class_exists('RoleGuard')
             ? RoleGuard::normalizeRole((string) ($_SESSION['user']['role'] ?? 'employe'))
             : 'employe';
         $changed = $model->updateOrderStatus($id, $status, $userId, $actorRole);
         Flight::redirect('/orders/detail/' . $id . ($changed ? '?status_updated=1' : '?status_unchanged=1'));
+    }
+
+    public function cancelOrder(int $id): void
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
+        $model = new OrderModel(Flight::db());
+        if (!$model->getOrderById($id)) {
+            renderNotFoundPage('Cette commande est introuvable.');
+            return;
+        }
+        $actorRole = RoleGuard::normalizeRole((string) ($_SESSION['user']['role'] ?? 'gestionnaire'));
+        $changed = $model->updateOrderStatus($id, 'annulée', $userId, $actorRole);
+        Flight::redirect('/manager/orders/' . $id . ($changed ? '?status_updated=1' : '?status_unchanged=1'));
     }
 
     public function updateLine(int $id): void

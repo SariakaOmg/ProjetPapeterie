@@ -19,6 +19,7 @@ switch ($visitorOnly ? 'visiteur' : $currentRole) {
     case 'gestionnaire':
         $nav = array_merge([
             ['Vue d’ensemble', '/manager'],
+            ['Commandes', '/manager/orders'],
             ['Stock', '/manager/stock'],
             ['Produits', '/manager/products'],
             ['Collections magasin', '/manager/collections'],

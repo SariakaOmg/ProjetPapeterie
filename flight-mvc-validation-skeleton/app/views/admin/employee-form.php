@@ -411,6 +411,7 @@ th {
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
+<?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
 <h1>Créer un compte employé</h1>
 <p class="sub">L’inscription des comptes du personnel est réservée à l’administrateur.</p>
 <?php if (!empty($error)): ?><p class="notice"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
@@ -458,5 +459,6 @@ Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 </footer>
 </main>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

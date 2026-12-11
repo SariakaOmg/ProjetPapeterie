@@ -172,6 +172,13 @@ Flight::route('GET /manager', $only(['gestionnaire'], function () {
         'sales' => $model->getAnnualProductSales($year),
     ]);
 }));
+Flight::route('GET /manager/orders', $only(['gestionnaire'], [$orderController, 'managerListeCommandes']));
+Flight::route('GET /manager/orders/@id:[0-9]+', $only(['gestionnaire'], function ($id) use ($orderController) {
+    $orderController->managerDetail((int) $id);
+}));
+Flight::route('POST /manager/orders/@id:[0-9]+/cancel', $only(['gestionnaire'], function ($id) use ($orderController) {
+    $orderController->cancelOrder((int) $id);
+}));
 Flight::route('GET /manager/stock', $only(['gestionnaire'], function () use ($makePagination) {
     $model = new ProductModel(Flight::db());
     $perPage = 8;

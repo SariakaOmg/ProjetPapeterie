@@ -79,7 +79,7 @@
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [X] | 2026-12-08 | ETU004264 |
 | Liste et détail d'une commande avec le client et les lignes | [X] |2026-12-08 | ETU004264 |
 | Un utilisateur ne modifie que ses propres commandes | [X] | 2026-12-10 | ETU004067 |
-| Annulation d'une commande par le gestionnaire | [] | | … |
+| Annulation d'une commande par le gestionnaire | [x] | 2026-12-11| les deux |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 - Le total est recalculé à partir des lignes : quantité × prix du produit, moins la remise.
@@ -118,7 +118,7 @@
 
 - [X] Message d'erreur affiché près du champ concerné
 - [X] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
+- [X] Protection contre le double envoi (bouton désactivé ou jeton)
 - [X] Validation côté serveur au moins aussi stricte que côté client
 - [X] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
@@ -144,15 +144,15 @@
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
+- [x] Champ `deleted_at` présent sur les entités concernées
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
 - [x] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La suppression d’un compte employé remplit `users.deleted_at` ; ses commandes restent conservées pendant les 30 jours de corbeille et le compte peut être restauré. À la suppression définitive ou à la purge automatique, `orders.idUser` est mis à `NULL` pour garder les commandes sans référence au compte supprimé. L’historique des statuts conserve les changements, mais sa clé `changed_by` devient `NULL` ; les jetons de réinitialisation associés au compte sont supprimés en cascade. Cette règle préserve les données commerciales tout en retirant le compte supprimé.
 
 ---
 
@@ -160,12 +160,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
+| Commandes du jour | [x] | 2026-12-08 | les deux |
 | Chiffre d'affaires | [x] | 2026-12-08 | ETU004264 |
 | Commandes en attente | [x] | 2026-12-08 | ETU004264 |
 | Choix de la période | [x] | 2026-12-08 | ETU004067 |
 | Graphique d'évolution adapté à la donnée | [x] | 2026-12-08 | les deux |
-| Totaux identiques à ceux des listes | [x] | 2026-12-08 | les deux |
+| Totaux identiques à ceux des la Protection contre le double envoi (bouton désactivé ou jeton)
+istes | [x] | 2026-12-08 | les deux |
 
 **Type de graphique choisi et justification :** …
 Le tableau de bord affiche les ventes annuelles par produit sous forme de tableau, classé par nombre d’unités vendues. Ce format permet de comparer facilement les produits et leurs revenus ;
@@ -194,7 +195,7 @@ ORDER BY units_sold DESC, p.produit ASC;
 
 - [X] Modification du nom et de l'e-mail
 - [X] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Aucun champ « rôle » accepté dans une requête de profil
 - [X] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
@@ -203,10 +204,10 @@ Je me suis connecte en tant que employe et je suis entreer dans l'onglet Mon Com
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
 - [x] Retour arrière et rafraîchissement sans perte de contexte
 - [x] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
+- [x] Indicateur de chargement ou retour visuel après une action
 - [x] État « liste vide » avec consigne
 - [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
@@ -221,10 +222,10 @@ Je me suis connecte en tant que employe et je suis entreer dans l'onglet Mon Com
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [x] Contraste du texte vérifié avec un outil (valeur mesurée : …)
 - [X] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
-
+Aucune remarques ni corrections 
 …
 
 ---
@@ -235,7 +236,7 @@ Je me suis connecte en tant que employe et je suis entreer dans l'onglet Mon Com
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
@@ -244,8 +245,8 @@ Je me suis connecte en tant que employe et je suis entreer dans l'onglet Mon Com
 - [x] Créer une commande de deux lignes pour ce client
 - [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**

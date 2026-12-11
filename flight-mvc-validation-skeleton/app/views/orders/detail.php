@@ -1,5 +1,5 @@
 
-<?php $isAdminView = $isAdminView ?? false; $canManageOrder = $canManageOrder ?? false; $statusHistory = $statusHistory ?? []; $title='Détail de la commande'; $active = $isAdminView ? 'Vue d’ensemble' : 'Mes commandes'; $role = $isAdminView ? 'Espace administrateur' : 'Espace employé'; $nav = $isAdminView ? [['Vue d’ensemble','/admin'],['Équipe','/admin/employees']] : [['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
+<?php $isAdminView = $isAdminView ?? false; $isManagerView = $isManagerView ?? false; $canManageOrder = $canManageOrder ?? false; $statusHistory = $statusHistory ?? []; $title='Détail de la commande'; $active = $isAdminView ? 'Vue d’ensemble' : ($isManagerView ? 'Commandes' : 'Mes commandes'); $role = $isAdminView ? 'Espace administrateur' : ($isManagerView ? 'Espace gestionnaire' : 'Espace employé'); $nav = $isAdminView ? [['Vue d’ensemble','/admin'],['Équipe','/admin/employees']] : [['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
@@ -421,6 +421,7 @@ th {
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
+<?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
 <a class="muted" href="<?= htmlspecialchars($backUrl ?? '/orders/listeCommandes', ENT_QUOTES, 'UTF-8') ?>">← Retour</a>
 <h1>Commande n° <?= (int) $order['idOrder'] ?></h1>
 <p class="sub">Client : <?= htmlspecialchars($order['customer'], ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($order['date'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -429,7 +430,7 @@ th {
 <?php if (isset($_GET['updated'])): ?><p class="notice">La commande a été mise à jour et son total recalculé.</p><?php endif; ?>
 <section class="panel">
 <div class="section-head"><h2>Articles commandés</h2><span class="status"><?= htmlspecialchars($order['statut'], ENT_QUOTES, 'UTF-8') ?></span></div>
-<?php if (!$isAdminView): ?><form method="post" action="/orders/detail/<?= (int) $order['idOrder'] ?>/status" class="toolbar">
+<?php if (!$isAdminView && !$isManagerView): ?><form method="post" action="/orders/detail/<?= (int) $order['idOrder'] ?>/status" class="toolbar">
 <label for="order-status">Modifier le statut</label>
 <select id="order-status" name="status" required>
 <?php foreach (OrderModel::STATUSES as $status): ?>
@@ -438,6 +439,7 @@ th {
 </select>
 <button class="button" type="submit">Enregistrer le statut</button>
 </form><?php endif; ?>
+<?php if ($isManagerView && $order['statut'] !== 'annulée'): ?><form method="post" action="/manager/orders/<?= (int) $order['idOrder'] ?>/cancel" class="toolbar" onsubmit="return confirm('Confirmer l’annulation de cette commande ?')"><button class="button" type="submit" style="background:#b33c55">Annuler la commande</button></form><?php endif; ?>
 <table>
 <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Remise</th><th>Sous-total</th><th>Actions</th></tr></thead>
 <tbody>
@@ -488,5 +490,6 @@ Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 </footer>
 </main>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

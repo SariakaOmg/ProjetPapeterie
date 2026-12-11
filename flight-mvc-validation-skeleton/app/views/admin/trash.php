@@ -48,4 +48,5 @@ body{margin:0;background:#f7f8fc;color:#172b4d;font:14px 'DM Sans',Arial,sans-se
 </tbody></table>
 <?php endif; ?>
 </section>
-</main></div></body></html>
+</main></div><script src="/js/prevent-double-submit.js" defer></script>
+</body></html>

@@ -3,6 +3,7 @@
 class OrderModel
 {
     public const STATUSES = ['en attente', 'en cours', 'terminée', 'livrée', 'annulée'];
+    public const EMPLOYEE_STATUSES = ['en attente', 'en cours', 'terminée', 'livrée'];
 
     private PDO $db;
 
@@ -180,7 +181,7 @@ class OrderModel
 
     public function createOrderSimple(string $email, string $nom, string $date, int $userId, string $status = 'en attente'): int
     {
-        if (!in_array($status, self::STATUSES, true)) {
+        if (!in_array($status, self::EMPLOYEE_STATUSES, true)) {
             throw new InvalidArgumentException('Statut de commande invalide.');
         }
 

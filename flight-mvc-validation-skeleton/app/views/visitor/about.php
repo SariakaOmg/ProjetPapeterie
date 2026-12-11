@@ -483,5 +483,6 @@ Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 </footer>
 </main>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

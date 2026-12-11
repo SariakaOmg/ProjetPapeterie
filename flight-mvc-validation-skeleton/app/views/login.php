@@ -406,6 +406,7 @@ th {
 <p class="script">Vos idées vous attendent.</p>
 </section>
 <section class="auth-form">
+<?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
 <h1>Connexion</h1>
 <p class="sub">Connectez-vous avec le compte fourni par votre administration.</p>
 <?php if (!empty($error)): ?>
@@ -431,5 +432,6 @@ th {
 <p class="muted">Vous visitez la boutique ? <a class="link" href="/visitor">Retour à l’accueil visiteur</a></p>
 </section>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

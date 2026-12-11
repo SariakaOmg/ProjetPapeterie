@@ -25,6 +25,7 @@ $escape = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'U
 <div class="spacer"></div><span class="hint"><?= $escape($role) ?></span><a class="nav" href="/logout">↗ Se déconnecter</a>
 </aside>
 <main class="main"><header class="top"><div class="search">⌕ &nbsp; Papier &amp; Plume</div><span class="profile"><?= $escape($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte') ?></span></header>
+<?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
 <h1>Mon compte</h1><p class="sub">Modifiez votre nom, votre adresse e-mail ou votre mot de passe.</p>
 <?php if (!empty($success)): ?><p class="notice">Vos informations ont été mises à jour.</p><?php endif; ?>
 <?php if (!empty($error)): ?><p class="error"><?= $escape($error) ?></p><?php endif; ?>
@@ -40,4 +41,5 @@ $escape = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'U
 <div class="field"><label for="confirm_password">Confirmer le nouveau mot de passe</label><input id="confirm_password" name="confirm_password" type="password" minlength="8" autocomplete="new-password"></div>
 </div><button type="submit">Enregistrer les modifications</button>
 </form></section>
-</main></div></body></html>
+</main></div><script src="/js/prevent-double-submit.js" defer></script>
+</body></html>

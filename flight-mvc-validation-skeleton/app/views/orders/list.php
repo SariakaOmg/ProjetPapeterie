@@ -1,5 +1,5 @@
 
-<?php $title='Mes commandes'; $active='Mes commandes'; $role='Espace employé'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
+<?php $managerView = $managerView ?? false; $title = $managerView ? 'Commandes' : 'Mes commandes'; $active = $title; $role = $managerView ? 'Espace gestionnaire' : 'Espace employé'; $nav=[['Accueil','/'],['Catégories','/collections'],['Promotions','/promotions'],['Meilleures ventes','/best-sellers'],['Nouveautés','/new-arrivals'],['Mes commandes','/orders'],['À propos','/about']]; $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
@@ -421,13 +421,16 @@ th {
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
-<h1>Mes commandes</h1>
-<p class="sub">Suivez vos achats et retrouvez vos factures.</p>
+<h1><?= $managerView ? 'Commandes' : 'Mes commandes' ?></h1>
+<p class="sub"><?= $managerView ? 'Consultez les commandes et annulez-les si nécessaire.' : 'Suivez vos achats et retrouvez vos factures.' ?></p>
 <section class="panel">
 <div class="section-head">
-<h2>Historique</h2>
+<h2><?= $managerView ? 'Toutes les commandes' : 'Historique' ?></h2>
+<?php if (!$managerView): ?>
 <a class="button" href="/orders/create">+ Nouvelle commande</a>
+<?php endif; ?>
 </div>
+<?php if (!$managerView): ?>
 <form method="get" action="/orders/listeCommandes" class="toolbar" style="flex-wrap:wrap">
 <input type="search" name="q" value="<?= htmlspecialchars($filters['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom ou e-mail du client" aria-label="Rechercher un client">
 <select name="status" aria-label="Filtrer par statut"><option value="">Tous les statuts</option><?php foreach (OrderModel::STATUSES as $status): ?><option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select>
@@ -438,6 +441,7 @@ th {
 <button class="button" type="submit">Appliquer</button>
 <a class="button light" href="/orders/listeCommandes">Effacer</a>
 </form>
+<?php endif; ?>
 <table>
 <thead>
 <tr>
@@ -470,7 +474,8 @@ th {
 </span>
 </td>
 <td>
-<a class="link" href="/orders/detail/<?= (int) $o['id'] ?>">Détail →</a>
+<a class="link" href="<?= $managerView ? '/manager/orders/' : '/orders/detail/' ?><?= (int) $o['id'] ?>">Détail →</a>
+<?php if ($managerView && $o['status'] !== 'annulée'): ?><form method="post" action="/manager/orders/<?= (int) $o['id'] ?>/cancel" style="display:inline;margin-left:10px" onsubmit="return confirm('Confirmer l’annulation de cette commande ?')"><button class="button outline" type="submit">Annuler</button></form><?php endif; ?>
 </td>
 </tr>
 <?php endforeach ?>
@@ -485,5 +490,6 @@ Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 </footer>
 </main>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

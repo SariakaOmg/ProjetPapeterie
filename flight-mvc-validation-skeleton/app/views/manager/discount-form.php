@@ -420,6 +420,7 @@ th {
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
+<?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
 <h1>Ajouter une réduction</h1>
 <p class="sub">Les limites de remise sont à définir selon la règle commerciale de l’administrateur.</p>
 <div class="notice">La réduction proposée sera soumise aux règles de remise configurées par l’administration.</div>
@@ -453,5 +454,6 @@ Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 </footer>
 </main>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

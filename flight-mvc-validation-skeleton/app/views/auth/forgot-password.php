@@ -9,6 +9,7 @@ body{margin:0;background:#f7f8fc;color:#172b4d;font:15px Arial,sans-serif;min-he
 </style>
 </head>
 <body><main class="card">
+<?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
 <h1>Mot de passe oublié ?</h1>
 <p>Indiquez l’adresse e-mail associée à votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
 <?php if (!empty($success)): ?><p class="message" role="status"><?= $escape($success) ?></p><?php endif; ?>
@@ -19,4 +20,5 @@ body{margin:0;background:#f7f8fc;color:#172b4d;font:15px Arial,sans-serif;min-he
 <button type="submit">Envoyer le lien</button>
 </form>
 <a class="back" href="/login">← Retour à la connexion</a>
-</main></body></html>
+</main><script src="/js/prevent-double-submit.js" defer></script>
+</body></html>

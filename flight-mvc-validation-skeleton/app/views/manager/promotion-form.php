@@ -420,6 +420,7 @@ th {
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
+<?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
 <h1>Créer une promotion</h1>
 <p class="sub">Définissez une offre et sa période de validité.</p>
 <?php if (isset($_GET['created'])): ?><p class="notice">La promotion a été enregistrée et reliée au produit.</p><?php endif; ?>
@@ -472,5 +473,6 @@ Papier &amp; Plume · Écrire, créer, rêver. &nbsp;
 </footer>
 </main>
 </div>
+<script src="/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

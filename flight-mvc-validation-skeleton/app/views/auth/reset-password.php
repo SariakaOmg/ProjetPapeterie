@@ -9,6 +9,7 @@ body{margin:0;background:#f7f8fc;color:#172b4d;font:15px Arial,sans-serif;min-he
 </style>
 </head>
 <body><main class="card">
+<?php require __DIR__ . '/../partials/breadcrumbs.php'; ?>
 <h1>Créer un nouveau mot de passe</h1>
 <p>Choisissez un mot de passe d’au moins 8 caractères.</p>
 <?php if (!empty($error)): ?><p class="error" role="alert"><?= $escape($error) ?></p><?php endif; ?>
@@ -21,4 +22,5 @@ body{margin:0;background:#f7f8fc;color:#172b4d;font:15px Arial,sans-serif;min-he
 </form>
 <?php endif; ?>
 <a class="back" href="/login">← Retour à la connexion</a>
-</main></body></html>
+</main><script src="/js/prevent-double-submit.js" defer></script>
+</body></html>
