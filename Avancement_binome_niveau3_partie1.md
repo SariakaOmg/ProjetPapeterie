@@ -167,7 +167,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 (mot de passe oublié) | Claude | Syntaxe SQL « upsert » : `INSERT … ON CONFLICT(email_hash) DO UPDATE SET request_count = CASE WHEN … THEN 1 ELSE request_count + 1 END` pour compter les demandes par heure | 6 demandes d'affilée pour la même adresse : un lien n'est créé que pour les 3 premières | Noms de table et de colonnes adaptés au projet, fenêtre fixée à 1 heure, seuil `<= 3` |
+| 1 (mot de passe oublié) | Claude | Syntaxe PHP du jeton : `bin2hex(random_bytes(32))`, `hash('sha256', $token)` et `preg_match('/^[a-f0-9]{64}$/', $token)` | Seul un jeton de 64 caractères hexadécimaux est accepté ; la base ne contient que l'empreinte | Le jeton brut n'est plus jamais stocké, seulement son hash |
+| 1 (mot de passe oublié) | Claude | Syntaxe de date SQLite : `datetime("now", "+1 hour")` et `expires_at > datetime("now")` | Jeton forcé à « il y a 1 minute » dans la base : lien refusé | Durée de validité choisie : 1 heure |
+| 4 (historique des statuts) | Claude | Syntaxe PHP/PDO d'une transaction (`beginTransaction()`, `commit()`, `rollBack()`) et `in_array($valeur, $liste, true)` en comparaison stricte | Règle `canTransition` testée sur 6 cas (autorisés et refusés) | Transitions limitées au tableau défini à l'étape 4 |
+ 
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -181,8 +185,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
-
+| 2026-12-10 | 2 h | Table `AuditLog`, enregistrement des connexions échouées et des suppressions, ajustements d'interface (couleur des boutons), mise à jour du README | Écran `/admin/journal` avec filtres, vérification de l'e-mail | Aucun |
+| 2026-12-10 | 3 h | Vérification de l'adresse e-mail (jeton, renvoi, accès limité), changement d'adresse, journal paginé avec filtres, première version du fichier de suivi | Mot de passe oublié, historique des statuts, tests | Envoi réel des e-mails impossible à confirmer en local |
+| 2026-12-11 | 1 h 30 | Mot de passe oublié (jeton expirant, usage unique, limite), historique des changements de statut, tests de sécurité, jalon de la partie 1 | Corriger la pagination des listes | Envoi réel avec `mail()` à vérifier sur un vrai serveur ; le mode développement affiche le lien à la place |
+ 
 ---
 
 ## Répartition du travail pour la partie 1
@@ -196,10 +202,10 @@ Une ligne par séance de travail.
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
-
-**Difficultés principales :** …
-
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
-
+**Points réussis :** Le mot de passe oublié respecte les bonnes pratiques : jeton aléatoire haché, expirant au bout d'une heure, à usage unique, avec un message identique que le compte existe ou non et une limite de 3 demandes par heure. La vérification de l'e-mail bloque l'accès tant que l'adresse n'est pas confirmée. Le journal garde une trace des actions sensibles sans jamais écrire de mot de passe ni de jeton. Les six tests de sécurité de l'étape 5 ont tous donné le résultat attendu.
+ 
+**Difficultés principales :** Gérer les statuts de commande avec leurs variantes d'écriture (« terminée » ou « terminee », « validée » ramenée à « en cours ») pour que les transitions restent contrôlées côté serveur. Tester l'envoi des e-mails sans serveur de courrier : nous avons dû prévoir un mode développement qui affiche le lien dans la page. Coordonner nos deux branches Git et les fusions pendant que les fichiers de suivi changeaient en même temps.
+ 
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Cacher un bouton ne protège rien : c'est le serveur qui doit refuser l'action (erreur 403), car n'importe qui peut taper l'adresse à la main. De même, un jeton de réinitialisation est comme une clé temporaire : il doit expirer, ne servir qu'une fois et n'être stocké que sous forme d'empreinte, pour qu'une fuite de la base ne donne accès à aucun compte. Enfin, répondre exactement la même chose que l'adresse existe ou non évite qu'on devine qui a un compte.
+ 
 **Points à reprendre avec l'enseignant :** …

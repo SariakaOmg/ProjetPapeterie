@@ -37,11 +37,11 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration |termine| 2026-12-11 |
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 2 | Alertes du tableau de bord | termine | 2026-12-11 |
+| 3 | Préférences de l'utilisateur | termine | 2026-12-11 |
+| 4 | Gestion de la perte de connexion | A faire | ... |
+| 5 | Contrôle qualité final | A faire | ... |
+| 6 | Jalon final du niveau 3 et démonstration | termine | 2026-12-11 |
 
 ---
 
@@ -56,7 +56,7 @@
 | Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-11 | les deux |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
-
+La corbeille ne concerne que les comptes du personnel. Mettre un compte dans la corbeille remplit seulement `deleted_at` : ses commandes, son historique de statuts et les entrées du journal ne sont ni supprimés ni modifiés. Restaurer un compte remet donc `deleted_at` à `NULL` sans toucher à ces données liées, qui n'ont jamais disparu. Cette règle évite de perdre l'historique des commandes et de restaurer par erreur des données que personne n'a demandé de restaurer ; la suppression définitive reste réservée à l'administrateur et est écrite dans le journal
 …
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
@@ -69,11 +69,11 @@ Oui, pour que ca laisse un peu plus d'espace
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-11 | les deux |
+| Alerte de commandes en retard | [x] | 2026-12-11 | les deux |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-11 | les deux |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-11 | les deux |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-11 | les deux |
 
 **Définitions retenues :**
 
@@ -83,7 +83,20 @@ Oui, pour que ca laisse un peu plus d'espace
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+-- Nombre de produits en alerte (seuil lié en entier : :threshold = 5)
+SELECT COUNT(*) FROM products WHERE COALESCE(stock, 0) <= :threshold;
+ 
+-- Liste affichée au clic sur l'alerte (/manager/stock?alert=low)
+SELECT p.idProduct, p.produit, p.stock
+FROM products p
+WHERE COALESCE(p.stock, 0) <= :threshold
+ORDER BY p.stock ASC, p.produit ASC
+LIMIT :limit OFFSET :offset;
+ 
+-- Alerte de commandes en retard (lien : /manager/orders?late=1)
+SELECT COUNT(*) FROM orders
+WHERE statut IN ('en attente', 'en cours')
+  AND date(date) <= date('now', '-3 days');
 ```
 
 ---
