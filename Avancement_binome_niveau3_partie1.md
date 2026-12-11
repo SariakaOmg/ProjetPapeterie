@@ -29,19 +29,20 @@
 - [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :** …
-
+    - Le profil des user, gestionnaire, admin
+    - la pagination sur les listes
 ---
 
 ## Vue d'ensemble
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | termine | … |
 | 2 | Vérification de l'adresse e-mail | termine | 2026-12-10 |
 | 3 | Journal des actions sensibles |termine | 2026-12-09 |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 4 | Historique des changements de statut des commandes | À faire | 2026-12-11 |
+| 5 | Tests de sécurité de la partie 1 | termine | 2026-12-10 |
+| 6 | Jalon de la partie 1 | termine | 2026-12-10 |
 
 ---
 
