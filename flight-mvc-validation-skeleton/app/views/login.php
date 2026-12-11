@@ -412,6 +412,7 @@ th {
 <?php if (!empty($error)): ?>
 <p class="notice" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
 <?php endif; ?>
+<?php if (!empty($showVerificationResend)): ?><p class="muted"><a class="link" href="/verify-email/resend?email=<?= rawurlencode((string) ($email ?? '')) ?>">Renvoyer le lien de vérification</a></p><?php endif; ?>
 <?php if (!empty($success)): ?>
 <p class="notice" role="status"><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></p>
 <?php endif; ?>

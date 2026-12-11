@@ -14,7 +14,12 @@ class UserController
         if (!$account) { renderNotFoundPage('Ce compte est introuvable.'); return; }
         unset($account['password']);
         if (empty($_SESSION['account_csrf'])) $_SESSION['account_csrf'] = bin2hex(random_bytes(32));
-        Flight::render('account', ['account' => $account, 'csrf' => $_SESSION['account_csrf'], 'success' => isset($_GET['updated'])]);
+        Flight::render('account', [
+            'account' => $account,
+            'csrf' => $_SESSION['account_csrf'],
+            'success' => isset($_GET['updated']),
+            'emailVerified' => isset($_GET['email_verified']),
+        ]);
     }
 
     public function updateAccount(): void
@@ -50,16 +55,32 @@ class UserController
         }
 
         $hash = $newPassword === '' ? null : password_hash($newPassword, PASSWORD_DEFAULT);
-        $model->updateAccount($id, $nom, $email, $hash);
+        $emailChanged = strcasecmp($email, (string) $account['email']) !== 0;
+        $storedEmail = $emailChanged ? (string) $account['email'] : $email;
+        $model->updateAccount($id, $nom, $storedEmail, $hash);
         $_SESSION['user']['nom'] = $nom;
-        $_SESSION['user']['email'] = $email;
+        if (!$emailChanged) {
+            $_SESSION['user']['email'] = $email;
+        }
+        if ($emailChanged) {
+            $verificationUrl = EmailVerificationController::issueLink($id, $email);
+            Flight::render('account', [
+                'account' => $model->getAccount($id),
+                'csrf' => $_SESSION['account_csrf'],
+                'emailChangePending' => true,
+                'verificationUrl' => $verificationUrl,
+            ]);
+            return;
+        }
         Flight::redirect('/account?updated=1');
     }
 
     function showLoginPage()
     {
         $error = isset($_GET['disabled']) ? 'Ce compte a été désactivé. Contactez l’administrateur.' : null;
-        $success = isset($_GET['password_reset']) ? 'Votre mot de passe a été modifié. Vous pouvez vous connecter.' : null;
+        $success = null;
+        if (isset($_GET['email_verified'])) $success = 'Votre adresse e-mail a été confirmée.';
+        if (isset($_GET['password_reset'])) $success = 'Votre mot de passe a été modifié. Vous pouvez vous connecter.';
         Flight::render('login', ['error' => $error, 'success' => $success]);
     }
 
@@ -78,6 +99,11 @@ class UserController
         $user = $model->checkLogin($email, $password);
 
         if ($user) {
+            if (empty($user['email_verified_at'])) {
+                AuditLog::record('auth.login_unverified', 'authentication', null, null, 'Connexion refusée : adresse e-mail non confirmée.');
+                Flight::render('login', ['error' => 'Confirmez votre adresse e-mail avant de vous connecter.', 'showVerificationResend' => true, 'email' => $email]);
+                return;
+            }
             $role = RoleGuard::normalizeRole((string) ($user['role'] ?? ''));
             if (!in_array($role, ['admin', 'gestionnaire', 'employe'], true)) {
                 Flight::render('login', ['error' => 'Ce compte n’a pas accès à un espace de travail.']);
@@ -94,6 +120,7 @@ class UserController
             Flight::redirect($destinations[$role]);
             return;
         } else {
+            AuditLog::record('auth.login_failed', 'authentication', null, null, 'Échec de connexion. Aucun mot de passe ni jeton enregistré.');
             Flight::render('login', ['error' => 'Email ou mot de passe incorrect.']);
         }
     }

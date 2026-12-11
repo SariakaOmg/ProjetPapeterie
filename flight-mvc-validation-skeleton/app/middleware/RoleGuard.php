@@ -16,9 +16,10 @@ class RoleGuard
 
         $userId = (int) ($user['idUser'] ?? $user['id'] ?? 0);
         if ($userId > 0) {
-            $account = Flight::db()->prepare('SELECT COALESCE(actif, 1) FROM users WHERE idUser = :id AND deleted_at IS NULL');
+            $account = Flight::db()->prepare('SELECT COALESCE(actif, 1), email_verified_at FROM users WHERE idUser = :id AND deleted_at IS NULL');
             $account->execute(['id' => $userId]);
-            if ((int) $account->fetchColumn() !== 1) {
+            $accountState = $account->fetch(PDO::FETCH_NUM);
+            if (!$accountState || (int) $accountState[0] !== 1 || empty($accountState[1])) {
                 unset($_SESSION['user']);
                 Flight::redirect('/login?disabled=1');
                 exit;

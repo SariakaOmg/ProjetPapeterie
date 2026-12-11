@@ -40,7 +40,7 @@
 | 1 | Mot de passe oublié | termine | 2026-12-11 |
 | 2 | Vérification de l'adresse e-mail | termine | 2026-12-10 |
 | 3 | Journal des actions sensibles |termine | 2026-12-09 |
-| 4 | Historique des changements de statut des commandes | À faire | 2026-12-11 |
+| 4 | Historique des changements de statut des commandes | terminé | 2026-12-11 |
 | 5 | Tests de sécurité de la partie 1 | termine | 2026-12-10 |
 | 6 | Jalon de la partie 1 | termine | 2026-12-10 |
 
@@ -76,15 +76,15 @@ La base ne conserve que son empreinte SHA-256, et l'adresse est limitée à troi
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 2026-12-11 | ETU004264 |
+| Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ETU004264 |
+| Renvoi possible du lien | [x] | 2026-12-11 | ETU004067 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-11 | ETU004067 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-11 | ETU004264 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-11 | les deux |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
-
+la connexion et l’accès aux pages réservées sont bloqués tant que l’adresse e-mail n’est pas confirmée. L’utilisateur peut demander un nouveau lien de vérification. Cette règle empêche l’utilisation d’une adresse qui ne lui appartient pas
 …
 
 ---
@@ -93,19 +93,24 @@ La base ne conserve que son empreinte SHA-256, et l'adresse est limitée à troi
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 2026-12-11 | les deux |
+| Connexions échouées enregistrées | [x] | 2026-12-11 | ETU004264 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-11 | ETU004264 |
+| Changements de rôle enregistrés | [x] | 2026-12-11 | ETU004067 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | les deux |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-11 | ETU004067 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | ETU004067 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Echec de Connexion | Reperer les tentatives d’acces incorrectes et surveiller les acces non autorises |
+| Connexion refusee, adresse non verifiee | Garder une trace des connexions bloquees avant confirmation de l’adresse |
+| Compte place dans la corbeille| Savoir qui a supprime un compte et quand |
+| Compte supprime definitivement | Garder une trace des suppressions irreversibles, y compris automatiques.|
+| Compte restaure | Suivre les restaurations effectuees depuis la corbeille|
+| Rôle attribue ou modifie | Suivre les changements de droits et savoir qui les a effectues |
 
 ---
 
@@ -113,16 +118,20 @@ La base ne conserve que son empreinte SHA-256, et l'adresse est limitée à troi
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 2026-12-11 | ETU004067 |
+| Enregistrement automatique à chaque changement de statut | [x] | 2026-12-11 | ETU004264 |
+| Affichage chronologique dans le détail d'une commande | [x] | 2026-12-11 | ETU004264 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 2026-12-11 | ETU004067 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| En attente | En cours ; Annulée | Employé pour « En cours » ; Gestionnaire pour l’annulation |
+| En cours | Terminée ; Annulée | Employé pour « Terminée » ; Gestionnaire pour l’annulation |
+| Terminée | Livrée ; Annulée | Employé pour « Livrée » ; Gestionnaire pour l’annulation |
+| Livrée | Aucune (statut final) | Aucun |
+| Annulée | Aucune (statut final) | Aucun |
 
 ---
 
@@ -143,10 +152,10 @@ La base ne conserve que son empreinte SHA-256, et l'adresse est limitée à troi
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
@@ -180,8 +189,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Backend |
+| Membre 2 (ETU 2) | Frontend |
 
 ---
 

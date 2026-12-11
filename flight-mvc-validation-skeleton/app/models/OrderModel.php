@@ -4,6 +4,44 @@ class OrderModel
 {
     public const STATUSES = ['en attente', 'en cours', 'terminée', 'livrée', 'annulée'];
     public const EMPLOYEE_STATUSES = ['en attente', 'en cours', 'terminée', 'livrée'];
+    private const NEXT_EMPLOYEE_STATUS = [
+        'en attente' => 'en cours',
+        'en cours' => 'terminée',
+        'terminée' => 'livrée',
+        'livrée' => null,
+        'annulée' => null,
+    ];
+
+    public static function allowedNextStatuses(string $currentStatus, string $actorRole): array
+    {
+        $currentStatus = self::canonicalStatus($currentStatus);
+        $actorRole = mb_strtolower(trim($actorRole));
+        if ($actorRole === 'employe') {
+            $next = self::NEXT_EMPLOYEE_STATUS[$currentStatus] ?? null;
+            return $next === null ? [] : [$next];
+        }
+        if ($actorRole === 'gestionnaire' && in_array($currentStatus, ['en attente', 'en cours', 'terminée'], true)) {
+            return ['annulée'];
+        }
+        return [];
+    }
+
+    public static function canTransition(string $currentStatus, string $nextStatus, string $actorRole): bool
+    {
+        return in_array(self::canonicalStatus($nextStatus), self::allowedNextStatuses($currentStatus, $actorRole), true);
+    }
+
+    private static function canonicalStatus(string $status): string
+    {
+        $status = mb_strtolower(trim($status));
+        return [
+            'validee' => 'en cours',
+            'validée' => 'en cours',
+            'terminee' => 'terminée',
+            'livree' => 'livrée',
+            'annulee' => 'annulée',
+        ][$status] ?? $status;
+    }
 
     private PDO $db;
 
@@ -179,12 +217,8 @@ class OrderModel
         return (float) $stmt->fetchColumn();
     }
 
-    public function createOrderSimple(string $email, string $nom, string $date, int $userId, string $status = 'en attente'): int
+    public function createOrderSimple(string $email, string $nom, string $date, int $userId): int
     {
-        if (!in_array($status, self::EMPLOYEE_STATUSES, true)) {
-            throw new InvalidArgumentException('Statut de commande invalide.');
-        }
-
         $stmt = $this->db->prepare('SELECT idCustomer FROM customers WHERE email = :email LIMIT 1');
         $stmt->execute(['email' => $email]);
         $idCustomer = $stmt->fetchColumn();
@@ -209,7 +243,7 @@ class OrderModel
             'date' => $dateSql,
             'idCustomer' => $idCustomer,
             'idUser' => $userId,
-            'statut' => $status,
+            'statut' => 'en attente',
         ]);
 
         return (int) $this->db->lastInsertId();
@@ -226,6 +260,10 @@ class OrderModel
             $current->execute(['id' => $idOrder]);
             $oldStatus = $current->fetchColumn();
             if ($oldStatus === false || $oldStatus === $status) {
+                $this->db->commit();
+                return false;
+            }
+            if (!self::canTransition((string) $oldStatus, $status, $actorRole)) {
                 $this->db->commit();
                 return false;
             }
@@ -256,7 +294,7 @@ class OrderModel
              FROM order_status_history h
              LEFT JOIN users u ON u.idUser = h.changed_by
              WHERE h.order_id = :order_id
-             ORDER BY h.id DESC"
+             ORDER BY h.id ASC"
         );
         $stmt->execute(['order_id' => $idOrder]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

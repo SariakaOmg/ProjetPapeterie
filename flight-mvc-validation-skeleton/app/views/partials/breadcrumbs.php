@@ -33,6 +33,12 @@ if ($path === '/account') {
     $crumbs = [['Connexion', '/login'], ['Mot de passe oublié', null]];
 } elseif ($path === '/reset-password') {
     $crumbs = [['Connexion', '/login'], ['Nouveau mot de passe', null]];
+} elseif ($path === '/admin/journal') {
+    $crumbs = [['Administration', '/admin'], ['Journal des actions', null]];
+} elseif ($path === '/verify-email/resend') {
+    $crumbs = [['Connexion', '/login'], ['Renvoyer le lien de confirmation', null]];
+} elseif ($path === '/verify-email') {
+    $crumbs = [['Confirmation de l’adresse e-mail', null]];
 }
 
 if ($crumbs):

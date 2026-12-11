@@ -430,16 +430,16 @@ th {
 <?php if (isset($_GET['updated'])): ?><p class="notice">La commande a été mise à jour et son total recalculé.</p><?php endif; ?>
 <section class="panel">
 <div class="section-head"><h2>Articles commandés</h2><span class="status"><?= htmlspecialchars($order['statut'], ENT_QUOTES, 'UTF-8') ?></span></div>
-<?php if (!$isAdminView && !$isManagerView): ?><form method="post" action="/orders/detail/<?= (int) $order['idOrder'] ?>/status" class="toolbar">
+<?php if (!$isAdminView && !$isManagerView && !in_array($order['statut'], ['annulée', 'livrée'], true) && OrderModel::allowedNextStatuses($order['statut'], 'employe')): ?><form method="post" action="/orders/detail/<?= (int) $order['idOrder'] ?>/status" class="toolbar">
 <label for="order-status">Modifier le statut</label>
 <select id="order-status" name="status" required>
-<?php foreach (OrderModel::STATUSES as $status): ?>
+<?php foreach (array_merge([$order['statut']], OrderModel::allowedNextStatuses($order['statut'], 'employe')) as $status): ?>
 <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>" <?= $status === $order['statut'] ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8') ?></option>
 <?php endforeach; ?>
 </select>
 <button class="button" type="submit">Enregistrer le statut</button>
 </form><?php endif; ?>
-<?php if ($isManagerView && $order['statut'] !== 'annulée'): ?><form method="post" action="/manager/orders/<?= (int) $order['idOrder'] ?>/cancel" class="toolbar" onsubmit="return confirm('Confirmer l’annulation de cette commande ?')"><button class="button" type="submit" style="background:#b33c55">Annuler la commande</button></form><?php endif; ?>
+<?php if ($isManagerView && OrderModel::canTransition($order['statut'], 'annulée', 'gestionnaire')): ?><form method="post" action="/manager/orders/<?= (int) $order['idOrder'] ?>/cancel" class="toolbar" onsubmit="return confirm('Confirmer l’annulation de cette commande ?')"><button class="button" type="submit" style="background:#b33c55">Annuler la commande</button></form><?php endif; ?>
 <table>
 <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Remise</th><th>Sous-total</th><th>Actions</th></tr></thead>
 <tbody>

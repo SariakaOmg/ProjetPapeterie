@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/middleware/RoleGuard.php';
+require_once __DIR__ . '/services/AuditLog.php';
+require_once __DIR__ . '/controllers/EmailVerificationController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/AuthController.php';
@@ -120,6 +122,9 @@ Flight::route('GET /about', function () {
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);
+Flight::route('GET /verify-email', ['EmailVerificationController', 'verify']);
+Flight::route('GET /verify-email/resend', ['EmailVerificationController', 'showResendForm']);
+Flight::route('POST /verify-email/resend', ['EmailVerificationController', 'resend']);
 
 // Connexion et déconnexion.
 Flight::route('GET /login', [$userController, 'showLoginPage']);
@@ -432,6 +437,25 @@ Flight::route('GET /admin/trash', $only(['admin'], function () {
         'deleted' => isset($_GET['permanently_deleted']),
     ]);
 }));
+Flight::route('GET /admin/journal', $only(['admin'], function () use ($makePagination) {
+    $action = trim((string) ($_GET['action'] ?? ''));
+    $actorId = filter_var($_GET['user'] ?? null, FILTER_VALIDATE_INT);
+    $date = trim((string) ($_GET['date'] ?? ''));
+    if ($date !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4)))) $date = '';
+    $action = in_array($action, ['auth.login_failed', 'auth.login_unverified', 'user.deleted', 'user.permanently_deleted', 'user.restored', 'user.role_assigned', 'user.role_changed'], true) ? $action : '';
+    $actorId = $actorId && $actorId > 0 ? (int) $actorId : null;
+    $dateFilter = $date !== '' ? $date : null;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $perPage = 20;
+    $count = AuditLog::count($action ?: null, $actorId, $dateFilter);
+    Flight::render('admin/journal', [
+        'entries' => AuditLog::search($action ?: null, $actorId, $dateFilter, $perPage, ($page - 1) * $perPage),
+        'resultCount' => $count,
+        'actors' => AuditLog::actors(),
+        'filters' => ['action' => $action, 'user' => $actorId, 'date' => $date],
+        'pagination' => $makePagination($count, $page, $perPage),
+    ]);
+}));
 Flight::route('POST /admin/trash/restore', $only(['admin'], function () {
     if (session_status() === PHP_SESSION_NONE) session_start();
     $csrf = (string) ($_SESSION['admin_trash_csrf'] ?? '');
@@ -441,6 +465,7 @@ Flight::route('POST /admin/trash/restore', $only(['admin'], function () {
         renderNotFoundPage('Cet élément de la corbeille est introuvable ou a déjà été supprimé.');
         return;
     }
+    AuditLog::record('user.restored', 'user', (int) $id, null, 'Compte restauré depuis la corbeille.');
     Flight::redirect('/admin/trash?restored=1');
 }));
 Flight::route('POST /admin/trash/delete', $only(['admin'], function () {
@@ -455,6 +480,7 @@ Flight::route('POST /admin/trash/delete', $only(['admin'], function () {
         renderNotFoundPage('Cet élément de la corbeille est introuvable.');
         return;
     }
+    AuditLog::record('user.permanently_deleted', 'user', (int) $id, null, 'Compte supprimé définitivement depuis la corbeille.');
     Flight::redirect('/admin/trash?permanently_deleted=1');
 }));
 Flight::route('GET /admin/employees', $only(['admin'], function () use ($makePagination) {
@@ -500,7 +526,8 @@ Flight::route('POST /admin/employees', $only(['admin'], function () {
         return;
     }
 
-    $model->createEmployee($data);
+    $employeeId = $model->createEmployee($data);
+    AuditLog::record('user.role_assigned', 'user', $employeeId, $data['prenom'] . ' ' . $data['nom'], 'Compte créé avec le rôle : ' . $data['role'] . '.');
     Flight::redirect('/admin/employees?created=1');
 }));
 Flight::route('GET /admin/employees/@id:[0-9]+', $only(['admin'], function ($id) {
@@ -511,6 +538,34 @@ Flight::route('GET /admin/employees/@id:[0-9]+', $only(['admin'], function ($id)
     }
     Flight::render('admin/employee', ['employee' => $employee]);
 }));
+Flight::route('POST /admin/employees/role', $only(['admin'], function () {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    $csrf = (string) ($_SESSION['admin_trash_csrf'] ?? '');
+    if ($csrf === '' || !hash_equals($csrf, (string) ($_POST['csrf'] ?? ''))) Flight::halt(400, 'Le formulaire a expiré. Rechargez la page.');
+    $employeeId = filter_var($_POST['employee_id'] ?? null, FILTER_VALIDATE_INT);
+    $newRole = (string) ($_POST['role'] ?? '');
+    if (!$employeeId || !in_array($newRole, ['employe', 'gestionnaire'], true)) Flight::halt(400, 'Choisissez un rôle valide.');
+    $db = Flight::db();
+    $stmt = $db->prepare('SELECT role, nom, prenom FROM users WHERE idUser = :id AND deleted_at IS NULL');
+    $stmt->execute(['id' => (int) $employeeId]);
+    $before = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$before) { renderNotFoundPage('Cet employé est introuvable.'); return; }
+    $result = (new AdminModel($db))->changeEmployeeRole((int) $employeeId, $newRole);
+    if ($result === 'last_in_role') {
+        Flight::redirect('/admin/employees/' . (int) $employeeId . '?error=last_in_role&operation=role');
+        return;
+    }
+    if ($result === 'not_found') { renderNotFoundPage('Cet employé est introuvable.'); return; }
+    if ($result === 'updated') {
+        $name = trim(($before['prenom'] ?? '') . ' ' . ($before['nom'] ?? ''));
+        AuditLog::record('user.role_changed', 'user', (int) $employeeId, $name, 'Rôle modifié de ' . $before['role'] . ' vers ' . $newRole . '.');
+    }
+    if ($result === 'unchanged') {
+        Flight::redirect('/admin/employees/' . (int) $employeeId . '?role_unchanged=1');
+        return;
+    }
+    Flight::redirect('/admin/employees/' . (int) $employeeId . '?role_updated=1');
+}));
 Flight::route('POST /admin/employees/delete', $only(['admin'], function () {
     if (session_status() === PHP_SESSION_NONE) session_start();
     $csrf = (string) ($_SESSION['admin_trash_csrf'] ?? '');
@@ -520,6 +575,9 @@ Flight::route('POST /admin/employees/delete', $only(['admin'], function () {
         Flight::halt(400, 'Confirmez la suppression du compte employé.');
     }
 
+    $targetStmt = Flight::db()->prepare('SELECT nom, prenom FROM users WHERE idUser = :id');
+    $targetStmt->execute(['id' => (int) $employeeId]);
+    $target = $targetStmt->fetch(PDO::FETCH_ASSOC) ?: [];
     $result = (new AdminModel(Flight::db()))->deleteEmployee((int) $employeeId);
     if ($result === 'not_found') {
         renderNotFoundPage('Ce compte employé est introuvable.');
@@ -529,5 +587,6 @@ Flight::route('POST /admin/employees/delete', $only(['admin'], function () {
         Flight::redirect('/admin/employees/' . (int) $employeeId . '?error=last_in_role');
         return;
     }
+    AuditLog::record('user.deleted', 'user', (int) $employeeId, trim(($target['prenom'] ?? '') . ' ' . ($target['nom'] ?? '')), 'Compte déplacé dans la corbeille.');
     Flight::redirect('/admin/employees?deleted=1');
 }));

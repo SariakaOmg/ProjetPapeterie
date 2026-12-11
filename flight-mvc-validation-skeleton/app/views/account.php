@@ -27,6 +27,8 @@ $escape = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'U
 <main class="main"><header class="top"><div class="search">⌕ &nbsp; Papier &amp; Plume</div><span class="profile"><?= $escape($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte') ?></span></header>
 <?php require __DIR__ . '/partials/breadcrumbs.php'; ?>
 <h1>Mon compte</h1><p class="sub">Modifiez votre nom, votre adresse e-mail ou votre mot de passe.</p>
+<?php if (!empty($emailVerified)): ?><p class="notice" role="status">Votre nouvelle adresse e-mail a été confirmée.</p><?php endif; ?>
+<?php if (!empty($emailChangePending)): ?><p class="notice" role="status">Votre ancienne adresse est conservée jusqu’à la confirmation de la nouvelle adresse. <?php if (empty($verificationUrl)): ?>Un lien de confirmation a été envoyé.<?php endif; ?></p><?php if (!empty($verificationUrl)): ?><p><a class="link" href="<?= $escape($verificationUrl) ?>">Confirmer la nouvelle adresse e-mail</a></p><?php endif; ?><?php endif; ?>
 <?php if (!empty($success)): ?><p class="notice">Vos informations ont été mises à jour.</p><?php endif; ?>
 <?php if (!empty($error)): ?><p class="error"><?= $escape($error) ?></p><?php endif; ?>
 <section class="panel"><form method="post" action="/account">

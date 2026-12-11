@@ -122,8 +122,8 @@ class AdminModel
     public function createEmployee(array $data): int
     {
         $stmt = $this->db->prepare(
-            'INSERT INTO users (nom, prenom, email, telephone, password, role, salaire, actif)
-             VALUES (:nom, :prenom, :email, :telephone, :password, :role, :salaire, 1)'
+            'INSERT INTO users (nom, prenom, email, telephone, password, role, salaire, actif, email_verified_at)
+             VALUES (:nom, :prenom, :email, :telephone, :password, :role, :salaire, 1, datetime("now"))'
         );
         $stmt->execute([
             'nom' => $data['nom'],
@@ -136,6 +136,30 @@ class AdminModel
         ]);
 
         return (int) $this->db->lastInsertId();
+    }
+
+    public function changeEmployeeRole(int $id, string $newRole): string
+    {
+        if (!in_array($newRole, ['employe', 'gestionnaire'], true)) return 'invalid_role';
+        $stmt = $this->db->prepare("SELECT role FROM users WHERE idUser = :id AND COALESCE(actif, 1) = 1 AND deleted_at IS NULL
+            AND LOWER(role) IN ('utilisateur', 'employe', 'employé', 'employee', 'gestionnaire', 'manager')");
+        $stmt->execute(['id' => $id]);
+        $oldRole = $stmt->fetchColumn();
+        if (!$oldRole) return 'not_found';
+
+        $oldIsManager = in_array(strtolower((string) $oldRole), ['gestionnaire', 'manager'], true);
+        $newIsManager = $newRole === 'gestionnaire';
+        if ($oldIsManager === $newIsManager) return 'unchanged';
+
+        $rolesToCount = $oldIsManager ? ['gestionnaire', 'manager'] : ['utilisateur', 'employe', 'employé', 'employee'];
+        $placeholders = implode(',', array_fill(0, count($rolesToCount), '?'));
+        $count = $this->db->prepare("SELECT COUNT(*) FROM users WHERE COALESCE(actif, 1) = 1 AND deleted_at IS NULL AND LOWER(role) IN ($placeholders)");
+        $count->execute($rolesToCount);
+        if ((int) $count->fetchColumn() <= 1) return 'last_in_role';
+
+        $update = $this->db->prepare('UPDATE users SET role = :role WHERE idUser = :id AND deleted_at IS NULL');
+        $update->execute(['role' => $newRole, 'id' => $id]);
+        return $update->rowCount() > 0 ? 'updated' : 'not_found';
     }
 
     public function deleteEmployee(int $id): string

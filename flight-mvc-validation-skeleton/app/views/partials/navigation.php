@@ -41,6 +41,7 @@ switch ($visitorOnly ? 'visiteur' : $currentRole) {
             ['Tableau de bord', '/admin'],
             ['Employés', '/admin/employees'],
             ['Corbeille', '/admin/trash'],
+            ['Journal des actions', '/admin/journal'],
         ], $publicNavigation);
         break;
 

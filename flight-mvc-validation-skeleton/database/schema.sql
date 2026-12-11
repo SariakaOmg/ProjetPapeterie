@@ -12,7 +12,35 @@ CREATE TABLE IF NOT EXISTS users (
     salaire REAL,
     photo TEXT,
     actif INTEGER NOT NULL DEFAULT 1,
-    deleted_at TEXT
+    deleted_at TEXT,
+    email_verified_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(idUser) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    pending_email TEXT,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS email_verification_limits (
+    email_hash TEXT PRIMARY KEY,
+    request_count INTEGER NOT NULL,
+    window_started_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS AuditLog (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    action TEXT NOT NULL,
+    actor_id INTEGER REFERENCES users(idUser) ON DELETE SET NULL,
+    actor_name TEXT NOT NULL DEFAULT 'Système',
+    target_type TEXT,
+    target_id INTEGER,
+    target_name TEXT,
+    details TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS password_resets (
@@ -131,10 +159,10 @@ CREATE TABLE IF NOT EXISTS order_line_remises (
 
 
 -------mot de passe en clair anizy 3: password
-INSERT INTO users (nom, email, password, role) VALUES
-('Admin Papeterie', 'admin@papeterie.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
-('Miora Gestionnaire', 'gestionnaire@papeterie.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'gestionnaire'),
-('Lova Employe', 'employe@papeterie.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'utilisateur');
+INSERT INTO users (nom, email, password, role, email_verified_at) VALUES
+('Admin Papeterie', 'admin@papeterie.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', datetime('now')),
+('Miora Gestionnaire', 'gestionnaire@papeterie.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'gestionnaire', datetime('now')),
+('Lova Employe', 'employe@papeterie.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'utilisateur', datetime('now'));
 
 
 INSERT INTO categories (cat) VALUES
@@ -171,10 +199,10 @@ INSERT INTO products (produit, idCategory, description, prix, stock, image) VALU
 
 
 INSERT INTO orders (date, idCustomer, statut) VALUES
-('2026-12-02 09:15:00', 1, 'validee'),
-('2026-12-04 14:30:00', 2, 'livree'),
+('2026-12-02 09:15:00', 1, 'en cours'),
+('2026-12-04 14:30:00', 2, 'livrée'),
 ('2026-12-06 11:05:00', 3, 'en attente'),
-('2026-12-07 08:45:00', 4, 'annulee');
+('2026-12-07 08:45:00', 4, 'annulée');
 
 INSERT INTO order_lines (idOrder, idProduct, qte) VALUES
 (1, 1, 10),

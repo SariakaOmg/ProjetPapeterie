@@ -413,7 +413,9 @@ th {
 <p class="sub">Rejoignez notre communauté créative.</p>
 
           <?php if (!empty($success)): ?>
-            <div class="notice">Inscription client enregistrée ✅ <a href="/">Retour à la boutique</a></div>
+            <div class="notice">Inscription enregistrée. Confirmez votre adresse e-mail pour activer le compte. <?php if (empty($verificationUrl)): ?>Consultez votre boîte de réception.<?php endif; ?></div>
+            <?php if (!empty($verificationUrl)): ?><p><a class="link" href="<?= e($verificationUrl) ?>">Confirmer mon adresse e-mail</a></p><?php endif; ?>
+            <p><a class="link" href="/verify-email/resend">Renvoyer le lien de vérification</a></p>
           <?php endif; ?>
 
           <form id="registerForm" method="post" action="/register" novalidate>

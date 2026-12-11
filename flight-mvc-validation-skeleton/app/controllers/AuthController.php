@@ -63,11 +63,13 @@ class AuthController {
     $res = Validator::validateRegister($input, $repo);
 
     if ($res['ok']) {
-      $svc->register($res['values'], (string)$input['password']);
+      $userId = (int) $svc->register($res['values'], (string)$input['password']);
+      $verificationUrl = EmailVerificationController::issueLink($userId);
       Flight::render('auth/register', [
         'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
         'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-        'success' => true
+        'success' => true,
+        'verificationUrl' => $verificationUrl,
       ]);
       return;
     }

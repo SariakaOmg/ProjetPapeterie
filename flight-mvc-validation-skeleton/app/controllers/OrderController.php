@@ -156,8 +156,7 @@ class OrderController
             trim($_POST['email'] ?? ''),
             trim($_POST['nom'] ?? ''),
             trim($_POST['date'] ?? ''),
-            (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0),
-            trim($_POST['status'] ?? 'en attente')
+            (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)
         );
 
         Flight::redirect('/orders/create');
@@ -194,10 +193,16 @@ class OrderController
             renderNotFoundPage('Cette commande est introuvable ou vous n’êtes pas autorisé à la consulter.');
             return;
         }
-        if ($order['statut'] === 'annulée') Flight::halt(403, 'Seul le gestionnaire peut modifier une commande annulée.');
         $actorRole = class_exists('RoleGuard')
             ? RoleGuard::normalizeRole((string) ($_SESSION['user']['role'] ?? 'employe'))
             : 'employe';
+        if ($status === $order['statut']) {
+            Flight::redirect('/orders/detail/' . $id . '?status_unchanged=1');
+            return;
+        }
+        if (!OrderModel::canTransition((string) $order['statut'], $status, $actorRole)) {
+            Flight::halt(403, 'Cette transition de statut n’est pas autorisée pour votre rôle.');
+        }
         $changed = $model->updateOrderStatus($id, $status, $userId, $actorRole);
         Flight::redirect('/orders/detail/' . $id . ($changed ? '?status_updated=1' : '?status_unchanged=1'));
     }
@@ -207,11 +212,19 @@ class OrderController
         if (session_status() === PHP_SESSION_NONE) session_start();
         $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
         $model = new OrderModel(Flight::db());
-        if (!$model->getOrderById($id)) {
+        $order = $model->getOrderById($id);
+        if (!$order) {
             renderNotFoundPage('Cette commande est introuvable.');
             return;
         }
         $actorRole = RoleGuard::normalizeRole((string) ($_SESSION['user']['role'] ?? 'gestionnaire'));
+        if ($order['statut'] === 'annulée') {
+            Flight::redirect('/manager/orders/' . $id . '?status_unchanged=1');
+            return;
+        }
+        if (!OrderModel::canTransition((string) $order['statut'], 'annulée', $actorRole)) {
+            Flight::halt(403, 'Cette commande ne peut plus être annulée avec son statut actuel.');
+        }
         $changed = $model->updateOrderStatus($id, 'annulée', $userId, $actorRole);
         Flight::redirect('/manager/orders/' . $id . ($changed ? '?status_updated=1' : '?status_unchanged=1'));
     }

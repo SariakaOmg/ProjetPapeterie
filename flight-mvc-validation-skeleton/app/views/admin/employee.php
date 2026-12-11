@@ -1,4 +1,4 @@
-<?php $title='Détail employé'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Corbeille','/admin/trash']]; if (empty($_SESSION['admin_trash_csrf'])) $_SESSION['admin_trash_csrf'] = bin2hex(random_bytes(32)); $title = $title ?? 'Papier & Plume';
+<?php $title='Détail employé'; $active='Équipe'; $role='Espace administrateur'; $nav=[['Vue d’ensemble','/admin'],['Équipe','/admin/employees'],['Corbeille','/admin/trash'],['Journal des actions','/admin/journal']]; if (empty($_SESSION['admin_trash_csrf'])) $_SESSION['admin_trash_csrf'] = bin2hex(random_bytes(32)); $title = $title ?? 'Papier & Plume';
 $active = $active ?? '';
 $role = $role ?? 'Espace client';
 ?>
@@ -424,11 +424,20 @@ th {
 <h1>
 <?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>
 </h1>
-<?php if (($_GET['error'] ?? '') === 'last_in_role'): ?><p class="notice">Impossible de supprimer ce compte : c’est le dernier membre actif de ce rôle.</p><?php endif; ?>
+<?php if (($_GET['error'] ?? '') === 'last_in_role'): ?><p class="notice"><?= ($_GET['operation'] ?? '') === 'role' ? 'Le rôle ne peut pas être modifié : ce compte est le dernier membre actif de ce rôle.' : 'Impossible de supprimer ce compte : c’est le dernier membre actif de ce rôle.' ?></p><?php endif; ?>
+<?php if (isset($_GET['role_updated'])): ?><p class="notice" role="status">Le rôle du compte a été modifié et inscrit au journal.</p><?php endif; ?>
+<?php if (isset($_GET['role_unchanged'])): ?><p class="notice" role="status">Ce compte possède déjà ce rôle.</p><?php endif; ?>
 <p class="muted">
 <?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>
 </p>
 <?php if (!empty($employee['telephone'])): ?><p>Téléphone : <?= htmlspecialchars($employee['telephone'], ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
+<form method="post" action="/admin/employees/role" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:18px 0">
+<input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['admin_trash_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" name="employee_id" value="<?= (int) $employee['id'] ?>">
+<label for="role">Modifier le rôle</label>
+<select id="role" name="role"><option value="employe" <?= $employee['role_label'] === 'Employé' ? 'selected' : '' ?>>Employé</option><option value="gestionnaire" <?= $employee['role_label'] === 'Gestionnaire' ? 'selected' : '' ?>>Gestionnaire</option></select>
+<button class="button" type="submit">Enregistrer le rôle</button>
+</form>
 <hr>
 <div class="notice">Le compte sera déplacé dans la corbeille et supprimé définitivement après 30 jours. Le dernier membre actif de ce rôle ne peut pas être supprimé.</div>
 <form method="post" action="/admin/employees/delete">

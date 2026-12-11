@@ -25,6 +25,30 @@ Flight::register('db', 'PDO', [
         request_count INTEGER NOT NULL,
         window_started_at TEXT NOT NULL
     )');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS email_verification_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(idUser) ON DELETE CASCADE,
+        token_hash TEXT NOT NULL UNIQUE,
+        pending_email TEXT,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS email_verification_limits (
+        email_hash TEXT PRIMARY KEY,
+        request_count INTEGER NOT NULL,
+        window_started_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS AuditLog (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        action TEXT NOT NULL,
+        actor_id INTEGER REFERENCES users(idUser) ON DELETE SET NULL,
+        actor_name TEXT NOT NULL DEFAULT \'Système\',
+        target_type TEXT,
+        target_id INTEGER,
+        target_name TEXT,
+        details TEXT NOT NULL DEFAULT \'\',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )');
     $pdo->exec('CREATE TABLE IF NOT EXISTS order_status_history (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         order_id INTEGER NOT NULL REFERENCES orders(idOrder) ON DELETE CASCADE,
@@ -50,6 +74,10 @@ Flight::register('db', 'PDO', [
             $pdo->exec('ALTER TABLE users ADD COLUMN ' . $column . ' ' . $type);
         }
     }
+    if (!in_array('email_verified_at', $userColumns, true)) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN email_verified_at TEXT');
+        $pdo->exec("UPDATE users SET email_verified_at = datetime('now') WHERE email IS NOT NULL AND TRIM(email) <> ''");
+    }
 
     $productColumns = $pdo->query('PRAGMA table_info(products)')->fetchAll(PDO::FETCH_COLUMN, 1);
     if (!in_array('reference', $productColumns, true)) {
@@ -60,8 +88,16 @@ Flight::register('db', 'PDO', [
     if (!in_array('idUser', $orderColumns, true)) {
         $pdo->exec('ALTER TABLE orders ADD COLUMN idUser INTEGER REFERENCES users(idUser)');
     }
+    $pdo->exec("UPDATE orders SET statut = CASE LOWER(statut)
+        WHEN 'validee' THEN 'en cours' WHEN 'validée' THEN 'en cours'
+        WHEN 'terminee' THEN 'terminée' WHEN 'livree' THEN 'livrée' WHEN 'annulee' THEN 'annulée'
+        ELSE statut END");
 
     // Purge les comptes du personnel après 30 jours dans la corbeille.
+    $pdo->exec("INSERT INTO AuditLog (action, actor_name, target_type, target_id, target_name, details, created_at)
+        SELECT 'user.permanently_deleted', 'Système', 'user', idUser, TRIM(COALESCE(prenom, '') || ' ' || COALESCE(nom, '')),
+               'Suppression automatique après 30 jours dans la corbeille.', datetime('now')
+        FROM users WHERE deleted_at IS NOT NULL AND deleted_at <= datetime('now', '-30 days')");
     $pdo->exec("UPDATE orders SET idUser = NULL WHERE idUser IN (SELECT idUser FROM users WHERE deleted_at IS NOT NULL AND deleted_at <= datetime('now', '-30 days'))");
     $pdo->exec("DELETE FROM users WHERE deleted_at IS NOT NULL AND deleted_at <= datetime('now', '-30 days')");
 });
