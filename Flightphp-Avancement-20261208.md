@@ -265,11 +265,14 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Base de données | Gemini | À quoi sert `PDO::prepare()` avec `execute()` ? | Vérification de la requête et de ses paramètres dans les modèles. | Utilisation des paramètres correspondant aux requêtes SQLite du projet. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
-
+Exemple: Comment faire pour le mot de passe oublie? L'IA nous a dit de relier avec google en entrant juste l'email et ensuite l'application
+va envoyer de code aleatoire dans l'email alors que notre app ici n'est pas connectee a Google et ne suit pas les etapes cites dans le sujet
+la façon de le repérer: on a clique sur mot de passe oublie, ensuite redirige vers un formulaire de saisi d'email et apres le 
+saisi, il ne sait rien passe car ce n'est pas connecte avec Google
 …
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
-
+syntaxe `fetchColumn()` d'une fonction accedant a la base: ca sert a recuperer la valeur d'une seule colonne d'une ligne d'un resultat.
 …
 
 ---
@@ -286,6 +289,7 @@ Une ligne par séance de travail.
 ---
 
 ## Répartition globale du travail
+
 
 | Membre | Principales contributions |
 |---|---|
@@ -308,7 +312,7 @@ Une ligne par séance de travail.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** rien
 
 
 
