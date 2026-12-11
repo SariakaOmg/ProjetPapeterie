@@ -24,7 +24,7 @@
 
 - [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
 - [x] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
+- [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
 - [x] Les tests de sécurité de la partie 1 sont réussis
 
@@ -51,9 +51,9 @@
 |---|---|---|---|
 | Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-11 | ETU004067 |
 | Restauration d'un élément | [x] | 2026-12-11 | ETU004264 |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | 2026-12-11 | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | 2026-12-11 | … |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | ETU0004067 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-11 | ETU004067 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-11 | les deux |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
