@@ -104,13 +104,18 @@
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |--------|----------|-------------|--------------|----------------|
-| …      | …        | …           | …            | …              |
+| Consulter le catalogue public | Oui | Oui | Oui | Oui |
+| Gérer les commandes | Non | Créer et modifier ses propres commandes | Non | Consulter les commandes récentes et leur historique |
+| Gérer les produits, le stock, les promotions et les collections | Non | Non | Oui | Non |
+| Gérer les comptes du personnel et la corbeille | Non | Non | Non | Oui : créer, restaurer et supprimer définitivement |
+| Modifier son profil | Non | Oui | Oui | Non |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Quelle différence entre authentification et autorisation ? Où vérifier les droits ? | L’authentification vérifie l’identité du compte lors de la connexion. L’autorisation décide ensuite quelles pages et actions ce compte peut utiliser. Dans le projet, les routes protégées vérifient le rôle côté serveur avec `RoleGuard`, et les commandes employé sont limitées à leur propriétaire. | [OWASP, Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) ; `app/middleware/RoleGuard.php`, `app/routes.php` |
+| Comment stocker et vérifier un mot de passe ? | Le mot de passe ne doit pas être enregistré en clair. Le projet utilise `password_hash()` pour enregistrer une empreinte, puis `password_verify()` à la connexion. Ces fonctions évitent de comparer ou de stocker le mot de passe lui-même. | [Manuel PHP, password_hash()](https://www.php.net/manual/en/function.password-hash.php) et [password_verify()](https://www.php.net/manual/en/function.password-verify.php) ; `app/models/UserModel.php` |
 
 ---
 
@@ -151,7 +156,7 @@
 | Liste | [x] | 2026-12-09 | ETU004264 |
 | Pagination | [x] | 2026-12-09 | ETU004067 |
 | Détail | [x] | 2026-12-09 |les deux |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [x] | 2026-12-11 | les deux |
 | Formulaire de création avec validation côté serveur | [x] | 2026-12-09 | les deux |
 | Modification | [x] | 2026-12-09 | ETU004067 |
 | Suppression avec confirmation | [x] | 2026-12-09 | ETU004067 |
@@ -213,7 +218,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-08 | 15 min | Installation de l’environnement, cahier des charges et base SQLite préparés. | Continuer l’application avec FlightPHP. | reseau wifi qui rame,  |
+| 2026-12-08 | 2 jours | Binôme organisé, première page Flight, authentification, rôles et maquettes avancés. | Terminer le parcours client et vérifier les accès. | repartition des taches |
+| 2026-12-09 | 2 heures | Liste, détail, pagination, formulaires et modification des clients réalisés. | Ajouter la page 404 et compléter les vérifications. |  |
 
 ---
 

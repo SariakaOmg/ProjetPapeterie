@@ -80,7 +80,8 @@ class OrderController
         $order = $orderModel->getOrderById($id, $ownerId);
 
         if (!$order) {
-            Flight::halt(404, 'Commande introuvable.');
+            renderNotFoundPage('Cette commande est introuvable ou vous n’êtes pas autorisé à la consulter.');
+            return;
         }
 
         $perPage = 8;
@@ -142,7 +143,7 @@ class OrderController
         $orderModel = new OrderModel(Flight::db());
         $idOrder = (int) ($_POST['idOrder'] ?? 0);
         $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
-        if (!$orderModel->getOrderById($idOrder, $userId)) Flight::halt(404, 'Commande introuvable.');
+        if (!$orderModel->getOrderById($idOrder, $userId)) { renderNotFoundPage('Cette commande est introuvable ou vous n’êtes pas autorisé à la consulter.'); return; }
         $orderModel->addOrderLine(
             $idOrder,
             (int) ($_POST['idProduct'] ?? 0),
@@ -163,7 +164,8 @@ class OrderController
         }
         $model = new OrderModel(Flight::db());
         if (!$model->getOrderById($id, $userId)) {
-            Flight::halt(404, 'Commande introuvable.');
+            renderNotFoundPage('Cette commande est introuvable ou vous n’êtes pas autorisé à la consulter.');
+            return;
         }
         $actorRole = class_exists('RoleGuard')
             ? RoleGuard::normalizeRole((string) ($_SESSION['user']['role'] ?? 'employe'))
@@ -180,7 +182,7 @@ class OrderController
         $line->execute(['id' => $id]);
         $orderId = (int) $line->fetchColumn();
         $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
-        if (!$orderId || !$model->getOrderById($orderId, $userId)) Flight::halt(404, 'Ligne de commande introuvable.');
+        if (!$orderId || !$model->getOrderById($orderId, $userId)) { renderNotFoundPage('Cette ligne de commande est introuvable.'); return; }
         $quantity = filter_var($_POST['qte'] ?? null, FILTER_VALIDATE_INT);
         if (!$quantity || $quantity < 1) Flight::halt(400, 'La quantité doit être supérieure à zéro.');
         $model->updateOrderLine($id, $quantity);
@@ -195,7 +197,7 @@ class OrderController
         $line->execute(['id' => $id]);
         $orderId = (int) $line->fetchColumn();
         $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
-        if (!$orderId || !$model->getOrderById($orderId, $userId)) Flight::halt(404, 'Ligne de commande introuvable.');
+        if (!$orderId || !$model->getOrderById($orderId, $userId)) { renderNotFoundPage('Cette ligne de commande est introuvable.'); return; }
         $model->deleteOrderLine($id);
         Flight::redirect('/orders/detail/' . $orderId . '?updated=1');
     }

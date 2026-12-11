@@ -11,7 +11,7 @@ class UserController
         $user = $_SESSION['user'] ?? [];
         $id = (int) ($user['idUser'] ?? $user['id'] ?? 0);
         $account = (new UserModel(Flight::db()))->getAccount($id);
-        if (!$account) Flight::halt(404, 'Compte introuvable.');
+        if (!$account) { renderNotFoundPage('Ce compte est introuvable.'); return; }
         unset($account['password']);
         if (empty($_SESSION['account_csrf'])) $_SESSION['account_csrf'] = bin2hex(random_bytes(32));
         Flight::render('account', ['account' => $account, 'csrf' => $_SESSION['account_csrf'], 'success' => isset($_GET['updated'])]);
@@ -33,7 +33,7 @@ class UserController
         $confirmation = (string) ($_POST['confirm_password'] ?? '');
         $model = new UserModel(Flight::db());
         $account = $model->getAccount($id);
-        if (!$account) Flight::halt(404, 'Compte introuvable.');
+        if (!$account) { renderNotFoundPage('Ce compte est introuvable.'); return; }
 
         $error = null;
         if (mb_strlen($nom) < 2) $error = 'Le nom doit contenir au moins 2 caractères.';

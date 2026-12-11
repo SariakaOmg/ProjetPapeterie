@@ -68,7 +68,8 @@ Flight::route('GET /produits', function () use ($makePagination) {
 Flight::route('GET /produits/detail/@id:[0-9]+', function ($id) {
     $product = (new ProductModel(Flight::db()))->getProduct((int) $id);
     if (!$product) {
-        Flight::halt(404, 'Produit introuvable.');
+        renderNotFoundPage('Ce produit est introuvable.');
+        return;
     }
     Flight::render('visitor/product', ['product' => $product]);
 });
@@ -262,7 +263,8 @@ Flight::route('GET /manager/products/@ref:[A-Za-z0-9_-]+', $only(['gestionnaire'
     $model = new ProductModel(Flight::db());
     $product = $model->getProductByReference($ref);
     if (!$product) {
-        Flight::halt(404, 'Produit introuvable.');
+        renderNotFoundPage('Ce produit est introuvable.');
+        return;
     }
     Flight::render('manager/product', [
         'product' => $product,
@@ -281,7 +283,8 @@ Flight::route('POST /manager/products/promotion', $only(['gestionnaire'], functi
     $model = new ProductModel(Flight::db());
     $product = $model->getProduct((int) $productId);
     if (!$product) {
-        Flight::halt(404, 'Produit introuvable.');
+        renderNotFoundPage('Ce produit est introuvable.');
+        return;
     }
     $promotions = array_column($model->getPromotions(), 'id');
     if (!in_array((int) $promotionId, array_map('intval', $promotions), true)) {
@@ -302,7 +305,8 @@ Flight::route('POST /manager/products/collection', $only(['gestionnaire'], funct
     $model = new ProductModel(Flight::db());
     $product = $model->getProduct((int) $productId);
     if (!$product) {
-        Flight::halt(404, 'Produit introuvable.');
+        renderNotFoundPage('Ce produit est introuvable.');
+        return;
     }
     if (!$model->setProductCollection((int) $productId, $collectionId === null ? null : (int) $collectionId)) {
         Flight::halt(400, 'La collection sélectionnée est invalide.');
@@ -319,7 +323,8 @@ Flight::route('POST /manager/products/shelf', $only(['gestionnaire'], function (
 
     $model = new ProductModel(Flight::db());
     if (!$model->addToStock((int) $productId, (int) $quantity)) {
-        Flight::halt(404, 'Produit introuvable.');
+        renderNotFoundPage('Ce produit est introuvable.');
+        return;
     }
 
     $product = $model->getProduct((int) $productId);
@@ -426,7 +431,8 @@ Flight::route('POST /admin/trash/restore', $only(['admin'], function () {
     if ($csrf === '' || !hash_equals($csrf, (string) ($_POST['csrf'] ?? ''))) Flight::halt(400, 'Le formulaire a expiré. Rechargez la page.');
     $id = filter_var($_POST['employee_id'] ?? null, FILTER_VALIDATE_INT);
     if (!$id || !(new AdminModel(Flight::db()))->restoreEmployee((int) $id)) {
-        Flight::halt(404, 'Élément de la corbeille introuvable ou déjà supprimé.');
+        renderNotFoundPage('Cet élément de la corbeille est introuvable ou a déjà été supprimé.');
+        return;
     }
     Flight::redirect('/admin/trash?restored=1');
 }));
@@ -439,7 +445,8 @@ Flight::route('POST /admin/trash/delete', $only(['admin'], function () {
         Flight::halt(400, 'Confirmez la suppression définitive.');
     }
     if (!(new AdminModel(Flight::db()))->permanentlyDeleteEmployee((int) $id)) {
-        Flight::halt(404, 'Élément de la corbeille introuvable.');
+        renderNotFoundPage('Cet élément de la corbeille est introuvable.');
+        return;
     }
     Flight::redirect('/admin/trash?permanently_deleted=1');
 }));
@@ -492,7 +499,8 @@ Flight::route('POST /admin/employees', $only(['admin'], function () {
 Flight::route('GET /admin/employees/@id:[0-9]+', $only(['admin'], function ($id) {
     $employee = (new AdminModel(Flight::db()))->getEmployee((int) $id);
     if (!$employee) {
-        Flight::halt(404, 'Employé introuvable.');
+        renderNotFoundPage('Cet employé est introuvable.');
+        return;
     }
     Flight::render('admin/employee', ['employee' => $employee]);
 }));
@@ -507,7 +515,8 @@ Flight::route('POST /admin/employees/delete', $only(['admin'], function () {
 
     $result = (new AdminModel(Flight::db()))->deleteEmployee((int) $employeeId);
     if ($result === 'not_found') {
-        Flight::halt(404, 'Compte employé introuvable.');
+        renderNotFoundPage('Ce compte employé est introuvable.');
+        return;
     }
     if ($result === 'last_in_role') {
         Flight::redirect('/admin/employees/' . (int) $employeeId . '?error=last_in_role');
