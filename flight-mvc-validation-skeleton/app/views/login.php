@@ -434,5 +434,6 @@ th {
 </section>
 </div>
 <script src="/js/prevent-double-submit.js" defer></script>
+<script src="/js/network-resilience.js" defer></script>
 </body>
 </html>

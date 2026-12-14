@@ -49,6 +49,12 @@ Flight::register('db', 'PDO', [
         details TEXT NOT NULL DEFAULT \'\',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS user_preferences (
+        user_id INTEGER PRIMARY KEY REFERENCES users(idUser) ON DELETE CASCADE,
+        language TEXT NOT NULL DEFAULT "fr" CHECK (language IN ("fr", "en")),
+        notifications INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )');
     $pdo->exec('CREATE TABLE IF NOT EXISTS order_status_history (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         order_id INTEGER NOT NULL REFERENCES orders(idOrder) ON DELETE CASCADE,
@@ -88,6 +94,16 @@ Flight::register('db', 'PDO', [
     if (!in_array('idUser', $orderColumns, true)) {
         $pdo->exec('ALTER TABLE orders ADD COLUMN idUser INTEGER REFERENCES users(idUser)');
     }
+    if (!in_array('request_key', $orderColumns, true)) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN request_key TEXT');
+    }
+    $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_request_key ON orders(request_key) WHERE request_key IS NOT NULL');
+
+    $lineColumns = $pdo->query('PRAGMA table_info(order_lines)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('line_key', $lineColumns, true)) {
+        $pdo->exec('ALTER TABLE order_lines ADD COLUMN line_key TEXT');
+    }
+    $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_order_lines_line_key ON order_lines(line_key) WHERE line_key IS NOT NULL');
     $pdo->exec("UPDATE orders SET statut = CASE LOWER(statut)
         WHEN 'validee' THEN 'en cours' WHEN 'validée' THEN 'en cours'
         WHEN 'terminee' THEN 'terminée' WHEN 'livree' THEN 'livrée' WHEN 'annulee' THEN 'annulée'

@@ -422,8 +422,11 @@ th {
 </header>
 <section class="view-content">
 <h1><?= $managerView ? 'Commandes' : 'Mes commandes' ?></h1>
-<p class="sub"><?= $managerView ? 'Consultez les commandes et annulez-les si nécessaire.' : 'Suivez vos achats et retrouvez vos factures.' ?></p>
-<section class="panel">
+ <p class="sub"><?= $managerView ? 'Consultez les commandes et annulez-les si nécessaire.' : 'Suivez vos achats et retrouvez vos factures.' ?></p>
+ <?php if (!empty($lateAlert)): ?>
+ <p class="notice" role="status">⏰ Liste filtrée : commandes en attente ou en cours depuis plus de 3 jours. <a class="link" href="/manager/orders">Voir toutes les commandes →</a></p>
+ <?php endif; ?>
+ <section class="panel">
 <div class="section-head">
 <h2><?= $managerView ? 'Toutes les commandes' : 'Historique' ?></h2>
 <?php if (!$managerView): ?>

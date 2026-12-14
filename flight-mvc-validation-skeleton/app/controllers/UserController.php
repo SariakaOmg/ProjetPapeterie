@@ -112,6 +112,8 @@ class UserController
 
             session_regenerate_id(true);
             $_SESSION['user'] = $user;
+            $preferenceModel = new UserPreferenceModel(Flight::db());
+            $_SESSION['preferences'] = $preferenceModel->getForUser((int) ($user['idUser'] ?? $user['id'] ?? 0));
             $destinations = [
                 'admin' => '/admin',
                 'gestionnaire' => '/manager',

@@ -33,11 +33,29 @@ Les employés et gestionnaires peuvent ouvrir « Mon compte » depuis leur navig
 
 Le gestionnaire consulte le tableau de bord des ventes par année, gère le stock et les produits, crée des collections et des promotions, puis associe une promotion existante ou une collection à un produit. Il peut aussi augmenter le stock en rayon.
 
+Le tableau de bord affiche deux alertes calculées dans la base : les produits dont le stock est ≤ 5 (lien vers `/manager/stock?alert=low`) et les commandes « en attente » ou « en cours » datant de plus de 3 jours (lien vers `/manager/orders?late=1`). Chaque alerte est annoncée par un mot et une icône, jamais par la couleur seule.
+
 ### Administrateur
 
 L’administrateur consulte le tableau de bord, crée des comptes employés ou gestionnaires et déplace les comptes supprimés dans la corbeille. Il peut les restaurer ou les supprimer définitivement. Les comptes de la corbeille sont purgés automatiquement après 30 jours, à la première connexion à la base suivant leur échéance. La suppression du dernier membre actif d’un rôle est bloquée.
 
+### Préférences et robustesse (tous les comptes du personnel)
+
+La page `/preferences` enregistre sur le serveur (table `user_preferences`) la langue des libellés principaux (français ou anglais) et l’activation des notifications d’alertes. Ces choix sont rechargés à chaque connexion, donc conservés après déconnexion et changement de navigateur.
+
+En cas de perte de réseau, un bandeau indique que la saisie est conservée et propose un bouton « Réessayer ». Les formulaires de création utilisent une clé unique (`request_key` pour les commandes, `line_key` pour les lignes) : un nouvel essai avec la même clé ne crée aucun doublon.
+
 Les routes de gestion et d’administration vérifient le rôle côté serveur. Une navigation vers la boutique peut afficher le menu visiteur sans fermer la session du personnel.
+
+## Fonctions non terminées ou partielles
+
+| Fonction | État | Détail |
+|---|---|---|
+| Envoi réel des courriels en production | À vérifier | Nécessite un serveur SMTP configuré ; en développement le lien est affiché dans la page |
+| Tests automatisés des parcours critiques | Non réalisés | Les parcours ont été vérifiés manuellement (HTTP et navigateur) |
+| Parcours sur téléphone | Partiel | Mise en page responsive vérifiée sur ordinateur ; relecture mobile à terminer |
+| Facturation / génération de PDF | Non prévue | hors périmètre du niveau 3 |
+| Panier et commande en ligne par le visiteur | Non prévue | les commandes sont créées par le personnel |
 
 
 ### Comptes de demonstration

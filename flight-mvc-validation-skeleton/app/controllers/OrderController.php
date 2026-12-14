@@ -156,7 +156,8 @@ class OrderController
             trim($_POST['email'] ?? ''),
             trim($_POST['nom'] ?? ''),
             trim($_POST['date'] ?? ''),
-            (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)
+            (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0),
+            isset($_POST['_request_key']) ? (string) $_POST['_request_key'] : null
         );
 
         Flight::redirect('/orders/create');
@@ -172,7 +173,8 @@ class OrderController
         $orderModel->addOrderLine(
             $idOrder,
             (int) ($_POST['idProduct'] ?? 0),
-            (int) ($_POST['qte'] ?? 1)
+            (int) ($_POST['qte'] ?? 1),
+            isset($_POST['_request_key']) ? (string) $_POST['_request_key'] : null
         );
 
         $_SESSION['current_order_id'] = $idOrder;

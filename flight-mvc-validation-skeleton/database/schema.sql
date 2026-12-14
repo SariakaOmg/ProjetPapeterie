@@ -16,6 +16,13 @@ CREATE TABLE IF NOT EXISTS users (
     email_verified_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS user_preferences (
+    user_id INTEGER PRIMARY KEY REFERENCES users(idUser) ON DELETE CASCADE,
+    language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS email_verification_tokens (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(idUser) ON DELETE CASCADE,
@@ -88,7 +95,8 @@ CREATE TABLE IF NOT EXISTS orders (
     date TEXT DEFAULT (datetime('now')),
     idCustomer INTEGER,
     idUser INTEGER REFERENCES users(idUser),
-    statut TEXT DEFAULT 'en attente'
+    statut TEXT DEFAULT 'en attente',
+    request_key TEXT UNIQUE
 );
 
 -- 6. OrderLine
@@ -96,7 +104,8 @@ CREATE TABLE IF NOT EXISTS order_lines (
     idOrder_lines INTEGER PRIMARY KEY AUTOINCREMENT,
     idOrder INTEGER,
     idProduct INTEGER,
-    qte INTEGER
+    qte INTEGER,
+    line_key TEXT UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS order_status_history (
@@ -177,7 +186,7 @@ INSERT INTO products (produit, idCategory, description, prix, stock, image) VALU
 ('Stylo bille noir pointe moyenne', 1, 'Encre noire resistante, ecriture reguliere', 800, 95, 'assets/products/stylo_bille_noir.jpeg'),
 ('Cahier 200 pages spirale A4', 2, 'Grands carreaux, couverture rigide', 6500, 45, 'assets/products/cahier.jpeg'),
 ('Ramette papier A4 80g (500 feuilles)', 3, 'Papier blanc multifonction impression et copie', 27000, 18, 'assets/products/rametteA4.jpeg'),
-('Classeur a levier rigide A4', 4, 'Dos 75 mm avec porte-etiquette', 8500, 12, 'assets/products/classeur.jpeg'),
+('Classeur a levier rigide A4', 4, 'Dos 75 mm avec porte-etiquette', 8500, 4, 'assets/products/classeur.jpeg'),
 ('Colle baton 21g', 4, 'Formule sans solvant, collage propre', 2800, 30, 'assets/products/colleBaton.jpeg'),
 ('Compas metallique avec etui', 5, 'Reglage de precision avec mine de rechange', 5500, 15, 'assets/products/compas.jpeg'),
 ('Surligneur jaune fluo', 1, 'Pointe biseautee 1-5 mm', 2500, 25, 'assets/products/surligneur.jpeg'),

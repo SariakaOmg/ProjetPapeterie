@@ -425,6 +425,9 @@ th {
 <div>
 <h1>Stock du magasin</h1>
 <p class="sub">Suivez les produits en rayon et les niveaux disponibles.</p>
+<?php if (!empty($lowStockAlert)): ?>
+<p class="notice" role="status">⚠ Liste filtrée : stock ≤ <?= (int) ($threshold ?? 5) ?> unité(s). <a class="link" href="/manager/stock">Voir tout le stock →</a></p>
+<?php endif; ?>
 </div>
 <a class="button" href="/manager/products/new">+ Nouveau produit</a>
 </div>

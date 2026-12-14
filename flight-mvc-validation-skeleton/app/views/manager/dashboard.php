@@ -420,6 +420,23 @@ th {
 <span class="profile"><?= htmlspecialchars($_SESSION['user']['prenom'] ?? $_SESSION['user']['nom'] ?? 'Compte', ENT_QUOTES, 'UTF-8') ?></span>
 </header>
 <section class="view-content">
+<?php if (!empty($alerts['enabled'])): ?>
+<section class="panel section" aria-label="Alertes du magasin">
+<div class="section-head"><h2>⚠ Alertes à traiter</h2><span class="muted">Calculées à partir de la base de données</span></div>
+<?php if ((int) ($alerts['lowStock'] ?? 0) === 0 && (int) ($alerts['lateOrders'] ?? 0) === 0): ?>
+<p class="notice">✓ Aucune alerte en ce moment : stock et commandes sont à jour.</p>
+<?php else: ?>
+<ul style="list-style:none;margin:0;padding:0;display:grid;gap:10px">
+<?php if ((int) ($alerts['lowStock'] ?? 0) > 0): ?>
+<li class="notice" style="background:#fff4db;color:#78591b">⚠ <strong>Stock bas :</strong> <?= (int) $alerts['lowStock'] ?> produit(s) avec <?= (int) ($alerts['threshold'] ?? 5) ?> unité(s) ou moins. <a class="link" href="/manager/stock?alert=low">Voir la liste filtrée →</a></li>
+<?php endif; ?>
+<?php if ((int) ($alerts['lateOrders'] ?? 0) > 0): ?>
+<li class="notice" style="background:#ffe9ed;color:#a94452">⏰ <strong>Commandes en retard :</strong> <?= (int) $alerts['lateOrders'] ?> commande(s) en attente ou en cours depuis plus de <?= (int) ($alerts['lateDays'] ?? 3) ?> jours. <a class="link" href="/manager/orders?late=1">Voir la liste filtrée →</a></li>
+<?php endif; ?>
+</ul>
+<?php endif; ?>
+</section>
+<?php endif; ?>
 <h1>Ventes par année</h1>
 <p class="sub">Comparez le nombre d’unités vendues pour chaque produit.</p>
 <section class="panel section">

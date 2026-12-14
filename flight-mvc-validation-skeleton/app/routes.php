@@ -12,6 +12,8 @@ require_once __DIR__ . '/models/AdminModel.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
+require_once __DIR__ . '/services/Translator.php';
+require_once __DIR__ . '/models/UserPreferenceModel.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -160,6 +162,39 @@ Flight::route('POST /orders/add-line', $only(['employe'], [$orderController, 'in
 Flight::route('GET /account', $only(['employe', 'gestionnaire'], [$userController, 'showAccount']));
 Flight::route('POST /account', $only(['employe', 'gestionnaire'], [$userController, 'updateAccount']));
 
+// Préférences enregistrées côté serveur et retrouvées après reconnexion.
+Flight::route('GET /preferences', $only(['employe', 'gestionnaire', 'admin'], function () {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    $model = new UserPreferenceModel(Flight::db());
+    $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
+    $preferences = $model->getForUser($userId);
+    $_SESSION['preferences'] = $preferences;
+    if (empty($_SESSION['preferences_csrf'])) {
+        $_SESSION['preferences_csrf'] = bin2hex(random_bytes(32));
+    }
+    Flight::render('preferences', [
+        'preferences' => $preferences,
+        'csrf' => $_SESSION['preferences_csrf'],
+        'success' => isset($_GET['saved']),
+    ]);
+}));
+Flight::route('POST /preferences', $only(['employe', 'gestionnaire', 'admin'], function () {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    $csrf = (string) ($_POST['csrf'] ?? '');
+    if ($csrf === '' || !hash_equals((string) ($_SESSION['preferences_csrf'] ?? ''), $csrf)) {
+        Flight::halt(400, 'Le formulaire a expiré. Rechargez la page et réessayez.');
+    }
+    $language = (string) ($_POST['language'] ?? 'fr');
+    if (!in_array($language, UserPreferenceModel::LANGUAGES, true)) {
+        Flight::halt(400, 'Choisissez une langue valide.');
+    }
+    $notifications = isset($_POST['notifications']) && $_POST['notifications'] === '1';
+    $userId = (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0);
+    (new UserPreferenceModel(Flight::db()))->save($userId, $language, $notifications);
+    $_SESSION['preferences'] = ['language' => $language, 'notifications' => $notifications];
+    Flight::redirect('/preferences?saved=1');
+}));
+
 // Gestionnaire uniquement.
 Flight::route('GET /manager', $only(['gestionnaire'], function () {
     $model = new OrderModel(Flight::db());
@@ -171,13 +206,38 @@ Flight::route('GET /manager', $only(['gestionnaire'], function () {
     $requestedYear = isset($_GET['year']) ? (int) $_GET['year'] : (int) $years[0];
     $year = in_array($requestedYear, $years, true) ? $requestedYear : (int) $years[0];
 
+    $products = new ProductModel(Flight::db());
+    $preferences = (new UserPreferenceModel(Flight::db()))->getForUser(
+        (int) ($_SESSION['user']['idUser'] ?? $_SESSION['user']['id'] ?? 0)
+    );
     Flight::render('manager/dashboard', [
         'years' => $years,
         'year' => $year,
         'sales' => $model->getAnnualProductSales($year),
+        'alerts' => [
+            'lowStock' => $products->countLowStockProducts(),
+            'lateOrders' => $model->countLateOrders(),
+            'threshold' => ProductModel::LOW_STOCK_THRESHOLD,
+            'lateDays' => OrderModel::LATE_DAYS,
+            'enabled' => (bool) ($preferences['notifications'] ?? true),
+        ],
     ]);
 }));
-Flight::route('GET /manager/orders', $only(['gestionnaire'], [$orderController, 'managerListeCommandes']));
+Flight::route('GET /manager/orders', $only(['gestionnaire'], function () use ($orderController, $makePagination) {
+    $perPage = 10;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $late = isset($_GET['late']) && (string) $_GET['late'] === '1';
+    $filters = ['sort' => 'id', 'direction' => 'desc', 'late' => $late];
+    $model = new OrderModel(Flight::db());
+    $count = $model->countAllOrders(null, $filters);
+    Flight::render('orders/list', [
+        'orders' => $model->getAllOrders($perPage, ($page - 1) * $perPage, null, $filters),
+        'pagination' => $makePagination($count, $page, $perPage),
+        'filters' => $filters,
+        'managerView' => true,
+        'lateAlert' => $late,
+    ]);
+}));
 Flight::route('GET /manager/orders/@id:[0-9]+', $only(['gestionnaire'], function ($id) use ($orderController) {
     $orderController->managerDetail((int) $id);
 }));
@@ -188,9 +248,16 @@ Flight::route('GET /manager/stock', $only(['gestionnaire'], function () use ($ma
     $model = new ProductModel(Flight::db());
     $perPage = 8;
     $page = max(1, (int) ($_GET['page'] ?? 1));
+    $lowOnly = isset($_GET['alert']) && (string) $_GET['alert'] === 'low';
     Flight::render('manager/stock', [
-        'products' => $model->getStockProducts($perPage, ($page - 1) * $perPage),
-        'pagination' => $makePagination($model->countCatalog(), $page, $perPage),
+        'products' => $model->getStockProducts($perPage, ($page - 1) * $perPage, $lowOnly),
+        'pagination' => $makePagination(
+            $lowOnly ? $model->countLowStockProducts() : $model->countCatalog(),
+            $page,
+            $perPage
+        ),
+        'lowStockAlert' => $lowOnly,
+        'threshold' => ProductModel::LOW_STOCK_THRESHOLD,
     ]);
 }));
 Flight::route('GET /manager/products', $only(['gestionnaire'], function () use ($makePagination) {

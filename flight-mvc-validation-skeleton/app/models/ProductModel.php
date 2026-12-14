@@ -2,6 +2,8 @@
 
 class ProductModel
 {
+    public const LOW_STOCK_THRESHOLD = 5;
+
     private PDO $db;
 
     public function __construct(PDO $db)
@@ -351,9 +353,47 @@ class ProductModel
         return $stmt->rowCount() > 0;
     }
 
-    public function getStockProducts(int $limit = 8, int $offset = 0): array
+    public function countLowStockProducts(int $threshold = self::LOW_STOCK_THRESHOLD): int
     {
-        $products = $this->getCatalog('', 'name', null, $limit, $offset);
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM products WHERE COALESCE(stock, 0) <= :threshold');
+        $stmt->bindValue(':threshold', max(0, $threshold), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function getLowStockProducts(int $limit = 8, int $offset = 0, int $threshold = self::LOW_STOCK_THRESHOLD): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT idProduct AS id, produit AS name, reference, COALESCE(stock, 0) AS stock
+             FROM products
+             WHERE COALESCE(stock, 0) <= :threshold
+             ORDER BY stock ASC, produit ASC, idProduct ASC
+             LIMIT :limit OFFSET :offset'
+        );
+        $stmt->bindValue(':threshold', max(0, $threshold), PDO::PARAM_INT);
+        $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+        $stmt->bindValue(':offset', max(0, $offset), PDO::PARAM_INT);
+        $stmt->execute();
+
+        $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($products as &$product) {
+            $product['reference'] = $product['reference'] ?: 'PAP-' . str_pad((string) $product['id'], 4, '0', STR_PAD_LEFT);
+            $product['state'] = (int) $product['stock'] <= 0 ? 'Terminé' : 'Presque terminé';
+            $product['tag'] = 'Alerte stock';
+            $product['price'] = 0;
+            $product['image'] = null;
+        }
+        unset($product);
+
+        return $products;
+    }
+
+    public function getStockProducts(int $limit = 8, int $offset = 0, bool $lowOnly = false): array
+    {
+        $products = $lowOnly
+            ? $this->getLowStockProducts($limit, $offset)
+            : $this->getCatalog('', 'name', null, $limit, $offset);
         foreach ($products as &$product) {
             $product['reference'] = $product['reference'] ?: 'PAP-' . str_pad((string) $product['id'], 4, '0', STR_PAD_LEFT);
             $product['state'] = (int) $product['stock'] <= 0

@@ -2,6 +2,7 @@
 
 class OrderModel
 {
+    public const LATE_DAYS = 3;
     public const STATUSES = ['en attente', 'en cours', 'terminée', 'livrée', 'annulée'];
     public const EMPLOYEE_STATUSES = ['en attente', 'en cours', 'terminée', 'livrée'];
     private const NEXT_EMPLOYEE_STATUS = [
@@ -102,6 +103,10 @@ class OrderModel
             $where[] = 'o.statut = :status';
             $parameters['status'] = $filters['status'];
         }
+        if (!empty($filters['late'])) {
+            $where[] = "LOWER(o.statut) IN ('en attente', 'en cours')";
+            $where[] = "date(o.date) <= date('now', '-" . self::LATE_DAYS . " days')";
+        }
         if (!empty($filters['date_from'])) {
             $where[] = 'date(o.date) >= :dateFrom';
             $parameters['dateFrom'] = $filters['date_from'];
@@ -116,6 +121,18 @@ class OrderModel
             $parameters['queryEmail'] = '%' . $filters['q'] . '%';
         }
         return [$where ?: ['1 = 1'], $parameters];
+    }
+
+    public function countLateOrders(): int
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM orders
+             WHERE LOWER(statut) IN ('en attente', 'en cours')
+               AND date(date) <= date('now', '-" . self::LATE_DAYS . " days')"
+        );
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
     }
 
     public function getSalesYears(): array
@@ -217,8 +234,17 @@ class OrderModel
         return (float) $stmt->fetchColumn();
     }
 
-    public function createOrderSimple(string $email, string $nom, string $date, int $userId): int
+    public function createOrderSimple(string $email, string $nom, string $date, int $userId, ?string $requestKey = null): int
     {
+        if ($requestKey !== null && preg_match('/^[A-Za-z0-9_-]{8,80}$/', $requestKey)) {
+            $existing = $this->db->prepare('SELECT idOrder FROM orders WHERE request_key = :request_key LIMIT 1');
+            $existing->execute(['request_key' => $requestKey]);
+            $found = $existing->fetchColumn();
+            if ($found !== false) {
+                return (int) $found;
+            }
+        }
+
         $stmt = $this->db->prepare('SELECT idCustomer FROM customers WHERE email = :email LIMIT 1');
         $stmt->execute(['email' => $email]);
         $idCustomer = $stmt->fetchColumn();
@@ -238,12 +264,13 @@ class OrderModel
             $dateSql .= ':00';
         }
 
-        $insOrder = $this->db->prepare('INSERT INTO orders (date, idCustomer, idUser, statut) VALUES (:date, :idCustomer, :idUser, :statut)');
+        $insOrder = $this->db->prepare('INSERT INTO orders (date, idCustomer, idUser, statut, request_key) VALUES (:date, :idCustomer, :idUser, :statut, :request_key)');
         $insOrder->execute([
             'date' => $dateSql,
             'idCustomer' => $idCustomer,
             'idUser' => $userId,
             'statut' => 'en attente',
+            'request_key' => $requestKey !== null && preg_match('/^[A-Za-z0-9_-]{8,80}$/', $requestKey) ? $requestKey : null,
         ]);
 
         return (int) $this->db->lastInsertId();
@@ -300,16 +327,25 @@ class OrderModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function addOrderLine(int $idOrder, int $idProduct, int $qte): void
+    public function addOrderLine(int $idOrder, int $idProduct, int $qte, ?string $requestKey = null): void
     {
         if ($idOrder <= 0 || $idProduct <= 0 || $qte <= 0) {
             throw new InvalidArgumentException('Produit, commande et quantité doivent être valides.');
         }
-        $stmt = $this->db->prepare('INSERT INTO order_lines (idOrder, idProduct, qte) VALUES (:idOrder, :idProduct, :qte)');
+        $validKey = $requestKey !== null && preg_match('/^[A-Za-z0-9_-]{8,80}$/', $requestKey) ? $requestKey : null;
+        if ($validKey !== null) {
+            $existing = $this->db->prepare('SELECT idOrder_lines FROM order_lines WHERE line_key = :line_key LIMIT 1');
+            $existing->execute(['line_key' => $validKey]);
+            if ($existing->fetchColumn() !== false) {
+                return;
+            }
+        }
+        $stmt = $this->db->prepare('INSERT INTO order_lines (idOrder, idProduct, qte, line_key) VALUES (:idOrder, :idProduct, :qte, :line_key)');
         $stmt->execute([
             'idOrder' => $idOrder,
             'idProduct' => $idProduct,
             'qte' => $qte,
+            'line_key' => $validKey,
         ]);
     }
 

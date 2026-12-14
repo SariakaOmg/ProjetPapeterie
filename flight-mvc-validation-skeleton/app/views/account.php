@@ -43,5 +43,5 @@ $escape = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'U
 <div class="field"><label for="confirm_password">Confirmer le nouveau mot de passe</label><input id="confirm_password" name="confirm_password" type="password" minlength="8" autocomplete="new-password"></div>
 </div><button type="submit">Enregistrer les modifications</button>
 </form></section>
-</main></div><script src="/js/prevent-double-submit.js" defer></script>
+</main></div><script src="/js/prevent-double-submit.js" defer></script><script src="/js/network-resilience.js" defer></script>
 </body></html>
