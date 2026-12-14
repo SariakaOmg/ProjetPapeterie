@@ -139,12 +139,12 @@ la connexion et l’accès aux pages réservées sont bloqués tant que l’adre
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Conforme. Jeton forcé à « il y a 1 minute » : la page affiche « Ce lien est invalide ou expiré. Demandez-en un nouveau. » ; l'envoi du formulaire est refusé avec le même message et le mot de passe n'est pas modifié (l'ancien fonctionne toujours) |
+| Jeton de réinitialisation déjà utilisé | Refusé | Conforme. Après un premier changement (redirection vers `/login?password_reset=1`), le même lien est refusé en consultation et en envoi (« invalide ou expiré ») ; le nouveau mot de passe permet de se connecter, l'ancien non |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Conforme. Message strictement identique pour `inconnu@exemple.com` et pour un compte existant (comparaison des deux textes) ; aucun lien généré pour l'adresse inconnue. En mode développement, le lien est affiché seulement pour un compte existant (comportement prévu hors production) |
+| Plusieurs demandes rapprochées | Limite appliquée | Conforme. 6 demandes d'affilée pour la même adresse : un lien est créé pour les demandes 1 à 3, aucun pour les demandes 4 à 6 (compteur à 6 dans `password_reset_limits`) |
+| Accès au journal avec un compte non administrateur | Refus (403) | Conforme. Employé : 403 ; gestionnaire : 403 ; visiteur non connecté : redirection vers `/login` ; administrateur : 200 |
+| Changement de statut non autorisé par un utilisateur | Refus | Conforme. Employé, commande « en cours » : vers « livrée » (saut) 403, vers « en attente » (retour) 403, vers « annulée » 400, statut inventé 400 ; depuis « livrée » (statut final) 403 ; commande d'un autre employé 404 ; gestionnaire 403 ; visiteur redirigé vers `/login`. Les transitions autorisées (« terminée » puis « livrée ») répondent 303 et ajoutent 2 lignes à `order_status_history` |
 
 **Autres tests réalisés :** …
 
