@@ -10,7 +10,7 @@
         $commande = CommandeModel::findById($id);
 
         if ($commande) {
-            http_response_code(202);
+            http_response_code(200);
             Flight::json($commande);
         } else {
             http_response_code(404);
