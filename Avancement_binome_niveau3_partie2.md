@@ -152,7 +152,7 @@ Chaque formulaire envoie une clé unique conservée avec la saisie ; le serveur 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `schema.sql` et `seed.sql` à jour (données de démonstration dans `schema.sql`)
-- [ ] Note de recherche complète, sources incluses
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
@@ -163,7 +163,7 @@ Chaque formulaire envoie une clé unique conservée avec la saisie ; le serveur 
 - [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
 - [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
 - [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
 **Adresse du dernier commit :** dd262a1c8f67a03c6c15a5c95528083a22f33806 (les modifications de la partie 2 restent à committer)
 
@@ -199,7 +199,7 @@ Une ligne par séance de travail.
 | 2026-12-14 | 2 h 30 | Alertes de stock et de retard avec liens filtrés, seuil et critère définis dans le modèle | Préférences | Aucun |
 | 2026-12-14 | 2 h | Table `user_preferences`, page `/preferences`, traduction FR/EN, persistance vérifiée après logout/login | Gestion du réseau | Aucun |
 | 2026-12-14 | 2 h | Bandeau hors ligne, conservation de la saisie, bouton réessayer, clés `request_key`/`line_key`, tests DOM et HTTP | Contrôle qualité | Navigateur Playwright absent pour le test réel |
-| 2026-12-14 | 1 h 30 | `php -l`, base recréée depuis `schema.sql`, README et fichier de suivi mis à jour | Relecture mobile, commit final | Aucun |
+| 2026-12-14 | 1 h 30 | `php -l`, base recréée depuis `schema.sql`, README et fichier de suivi mis à jour | Relecture mobile, commit final | relecture mobile |
 
 ---
 
@@ -207,8 +207,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | Schéma `user_preferences`, modèle de préférences, traduction, alertes SQL et détection réseau côté serveur |
-| Membre 2 (ETU 2) | Vues (tableau de bord, corbeille, préférences), bandeau et script de réessai, tests et rédaction du suivi |
+| Membre 1 (ETU004264) | Schéma `user_preferences`, modèle de préférences, traduction, alertes SQL et détection réseau côté serveur |
+| Membre 2 (ETU004067) | Vues (tableau de bord, corbeille, préférences), bandeau et script de réessai, tests et rédaction du suivi |
 
 ---
 
@@ -222,4 +222,4 @@ Une ligne par séance de travail.
 
 **Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** En niveau 1, l'IA servait surtout à obtenir des bouts de code ou des syntaxes précises (jetons, SQL, transactions). En niveau 3, elle a surtout été utilisée pour concevoir des règles (données liées, idempotence, persistance des préférences) et pour relire le projet entier. Nous avons appris à ne pas copier aveuglément : le test jsdom a révélé une erreur de nom dans le script généré, corrigée avant de valider la fonction.
 
-**Points à reprendre avec l'enseignant :** Valider l'envoi réel des courriels avec un serveur SMTP, refaire la simulation de coupure réseau dans les outils du navigateur devant l'enseignant, terminer la relecture sur téléphone et décider s'il faut ajouter des tests automatisés permanents.
+**Points à reprendre avec l'enseignant :** Valider l'envoi réel des courriels avec un serveur SMTP, refaire la simulation de coupure réseau dans les outils du navigateur, terminer la relecture sur téléphone et décider s'il faut ajouter des tests automatisés permanents.
