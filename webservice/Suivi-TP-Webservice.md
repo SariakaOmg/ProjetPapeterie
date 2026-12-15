@@ -18,6 +18,11 @@
 | 2 | Première route API v1 | Termine | 15mn |5ed2210|
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
+| 0 | Préparation | En cours | 15mn| e690cf0|
+| 1 | Isoler le modèle | À faire |5mn|c55f0e0|
+| 2 | Première route API v1 | À faire | | |
+| 3 | Codes HTTP et erreurs JSON | termine | 15mn| 453b36b|
+| 4 | POST, PUT, DELETE | termine |15mn | f7a7812|
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
