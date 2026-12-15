@@ -64,6 +64,7 @@ class CommandeModel
             'statut'   => (string) ($data['statut'] ?? 'en_attente'),
             'date_cmd' => (string) ($data['date_cmd'] ?? date('Y-m-d')),
         ]);
+        return $stmt->rowCount() > 0;
     }
 
     public static function supprimer(int $id): bool
