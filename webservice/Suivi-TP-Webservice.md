@@ -13,7 +13,7 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
+| 0 | Préparation | En cours | 15mn| defa4cb|
 | 1 | Isoler le modèle | À faire | | |
 | 2 | Première route API v1 | À faire | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
