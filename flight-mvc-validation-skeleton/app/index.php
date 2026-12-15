@@ -1,5 +1,5 @@
 <?php
-// Dans index.php (après l'autoloader / initialisation de Flight)
+error_log('URI: ' . ($_SERVER['REQUEST_URI'] ?? ''));
 
 require_once __DIR__ . '/api/routes.php';
 
