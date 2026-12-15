@@ -49,8 +49,9 @@ require_once __DIR__ . '/../Reponse.php';
             return;
         }
 
-        if (empty($data['client']) || !isset($data['montant']) || !is_numeric($data['montant'])) {
-            Reponse::erreur('Données invalides', 400);
+        $erreurs = CommandeModel::valider($data);
+        if (!empty($erreurs)) {
+            Reponse::erreur($erreurs, 400);
             return;
         }
 
@@ -73,12 +74,14 @@ require_once __DIR__ . '/../Reponse.php';
             return;
         }
 
-        if (isset($data['montant']) && !is_numeric($data['montant'])) {
-            Reponse::erreur('Montant invalide', 400);
+        $payload = array_merge($existante, $data);
+        $erreurs = CommandeModel::valider($payload);
+        if (!empty($erreurs)) {
+            Reponse::erreur($erreurs, 400);
             return;
         }
 
-        CommandeModel::modifier($idInt, array_merge($existante, $data));
+        CommandeModel::modifier($idInt, $payload);
         Reponse::ok(CommandeModel::trouver($idInt), 200);
     }
 

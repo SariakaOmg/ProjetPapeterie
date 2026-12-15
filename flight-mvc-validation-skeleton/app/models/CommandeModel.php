@@ -80,4 +80,36 @@ class CommandeModel
 
         return $stmt->rowCount() > 0;
     }
+
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        $statutsAutorises = ['en_attente', 'en cours', 'terminée', 'livrée', 'annulée'];
+    
+        if (empty($data['client']) || !is_string($data['client']) || trim($data['client']) === '') {
+            $erreurs['client'] = 'obligatoire';
+        }
+    
+        if (!isset($data['montant']) || !is_numeric($data['montant']) || (int) $data['montant'] < 0) {
+            $erreurs['montant'] = 'entier positif attendu';
+        }
+    
+        if (isset($data['statut']) && $data['statut'] !== '') {
+            if (!is_string($data['statut']) || !in_array($data['statut'], $statutsAutorises, true)) {
+                $erreurs['statut'] = 'statut non autorisé';
+            }
+        }
+    
+        if (isset($data['date_cmd']) && $data['date_cmd'] !== '') {
+            $date = $data['date_cmd'];
+            $dt = is_string($date) ? DateTime::createFromFormat('Y-m-d', $date) : false;
+            $estValide = $dt && $dt->format('Y-m-d') === $date;
+    
+            if (!$estValide) {
+                $erreurs['date_cmd'] = 'format AAAA-MM-JJ attendu';
+            }
+        }
+    
+        return $erreurs;
+    }
 }
