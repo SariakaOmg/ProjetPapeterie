@@ -13,9 +13,9 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | En cours | 15mn| e690cf0|
-| 1 | Isoler le modèle | À faire |5mn|c55f0e0|
-| 2 | Première route API v1 | À faire | | |
+| 0 | Préparation | Termine | 15mn| e690cf0|
+| 1 | Isoler le modèle | Termine |5mn|c55f0e0|
+| 2 | Première route API v1 | Termine | 15mn |5ed2210|
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |

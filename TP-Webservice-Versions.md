@@ -194,8 +194,13 @@ Contrôlez : statut `200`, en-tête `Content-Type: application/json`, corps JSON
 ### Questions
 
 1. Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?
+-> L'API renvoie [] donc un tableau vide avec le statut HTTP/1.1 200 OK et l'en-tête Content-Type: application/json (Content-Length: 2)
+
+-> oui le JSON est valide renvoie tableau vide [], car CommandeModel::lister() renvoie array.
+
 
 2. Comparez la page `/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?
+-> toutes les donnees sont identiques 
 
 **Commit** : `feat(api): GET /api/v1/commandes`
 

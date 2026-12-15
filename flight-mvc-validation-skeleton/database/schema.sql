@@ -239,3 +239,10 @@ INSERT INTO order_line_remises (idOrder_lines, idRemise) VALUES
 (1, 1),
 (4, 2),
 (6, 3);
+
+INSERT INTO commandes (client, montant, statut, date_cmd) VALUES
+    ('Sariaka Rakoto', 25000, 'en_attente', '2026-12-10'),
+    ('Liantsoa Randria', 48000, 'validee', '2026-12-11'),
+    ('Faneva Andriamahefa', 15000, 'en_attente', '2026-12-12'),
+    ('Papeterie Centrale', 120000, 'livree', '2026-12-13'),
+    ('Naina Razafindrabe', 32500, 'annulee', '2026-12-14');
