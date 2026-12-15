@@ -166,6 +166,13 @@ CREATE TABLE IF NOT EXISTS order_line_remises (
     idRemise INTEGER NOT NULL
 );
 
+CREATE TABLE commandes (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    client   TEXT NOT NULL,
+    montant  INTEGER NOT NULL,       -- en Ariary
+    statut   TEXT NOT NULL DEFAULT 'en_attente',
+    date_cmd TEXT NOT NULL           -- 'AAAA-MM-JJ'
+);
 
 -------mot de passe en clair anizy 3: password
 INSERT INTO users (nom, email, password, role, email_verified_at) VALUES

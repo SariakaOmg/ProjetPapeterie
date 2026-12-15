@@ -11,6 +11,7 @@ class CommandeModel
     public static function trouver(int $id): ?array
     {
         // TODO : requête préparée, retourne null si absent
+        
     }
 
     public static function creer(array $data): int
