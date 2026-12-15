@@ -376,11 +376,32 @@ Votre API v1 est maintenant utilisée par des clients (une page Vue, une applica
 Pour chacun, indiquez « compatible » ou « cassant » dans le fichier de suivi, avec une phrase de justification.
 
 1. Ajouter le champ `email` dans la réponse.
+->  Compatible
+-> justification :
+Un client qui ignore les champs inconnus continue de lire les champs existants sans erreur
+
 2. Renommer `date_cmd` en `date_commande`.
+-> Cassant
+-> justification : 
+Un client qui lit date_cmd recevra undefined / null 
+
 3. Passer `montant` de `15000` à `{ "valeur": 15000, "devise": "MGA" }`.
+-> Cassant
+-> justification : 
+Un client qui lit valeur recevra undefined /null et qui lit devise
+
 4. Ajouter un paramètre facultatif `?statut=payee` sur la liste.
+-> Compatible
+-> justification :
+vu que statut est facultatif ca ne changera rien de la liste reponse envoyee.
+
 5. Entourer la liste d'un objet `{ "data": [...] }`.
+-> cassant
+-> justification :
+
+
 6. Faire renvoyer `404` au lieu de `200` avec une liste vide.
+-> Compatible
 
 ### Stratégies de versionnement
 
