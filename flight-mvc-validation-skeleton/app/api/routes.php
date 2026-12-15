@@ -1,8 +1,26 @@
 <?php
+<<<<<<< HEAD
 require_once __DIR__ . '/../models/CommandeModel.php';
 require_once __DIR__ . '/v1/CommandeControllerV1.php';
 
 Flight::group('/api/v1', function () {
     Flight::route('GET /commandes',     [CommandeControllerV1::class, 'lister']);
     Flight::route('GET /commandes/@id', [CommandeControllerV1::class, 'lire']);
+=======
+
+Flight::group('/api/v1', function () {
+    Flight::route('GET /commandes',      [CommandeControllerV1::class, 'lister']);
+    Flight::route('GET /commandes/@id',  [CommandeControllerV1::class, 'lire']);
+});
+
+Flight::map('notFound', function () {
+    $path = parse_url(Flight::request()->url ?? '', PHP_URL_PATH) ?? '';
+
+    if (str_contains($path, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+        return;
+    }
+
+    Flight::response()->status(404)->write('<h1>404 - Page introuvable</h1>')->send();
+>>>>>>> 91a112d (modifications)
 });
