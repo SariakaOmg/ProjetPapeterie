@@ -398,10 +398,13 @@ vu que statut est facultatif ca ne changera rien de la liste reponse envoyee.
 5. Entourer la liste d'un objet `{ "data": [...] }`.
 -> cassant
 -> justification :
-
+Un client qui attend un tableau JSON à la racine (Array.isArray ou boucle directe) échouera s'il ne lit pas .data
 
 6. Faire renvoyer `404` au lieu de `200` avec une liste vide.
--> Compatible
+-> Cassant 
+-> justificatoin :
+Si un liste vide renvoie 404 cela peut faire planter ou declencher un erreur chew une client qui attend 200 avec [].
+
 
 ### Stratégies de versionnement
 
