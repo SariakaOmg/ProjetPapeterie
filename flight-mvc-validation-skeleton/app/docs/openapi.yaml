@@ -1,0 +1,168 @@
+openapi: 3.0.3
+info:
+  title: API Commandes - Papier & Plume
+  version: "2.0.0"
+  description: |
+    API REST versionnée (v1 dépréciée, v2 stable). La v1 est aussi disponible
+    via négociation Accept (`application/vnd.monapp.v1+json`).
+servers:
+  - url: http://localhost:8000
+paths:
+  /api:
+    get:
+      summary: Liste les versions disponibles
+      responses:
+        '200':
+          description: Versions
+  /api/v1/commandes:
+    get:
+      summary: Liste les commandes (v1, dépréciée)
+      responses:
+        '200':
+          description: Tableau de commandes (format v1)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommandeV1'
+    post:
+      summary: Crée une commande (v1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandeInput'
+      responses:
+        '201': { description: Créée }
+        '400': { description: Validation/JSON invalide }
+  /api/v1/commandes/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Lit une commande (v1)
+      responses:
+        '200': { description: OK }
+        '404': { description: Introuvable }
+    put:
+      summary: Modifie une commande (v1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandeInput'
+      responses:
+        '200': { description: OK }
+        '400': { description: Invalide }
+        '404': { description: Introuvable }
+    delete:
+      summary: Supprime une commande (v1)
+      responses:
+        '204': { description: Supprimée }
+        '404': { description: Introuvable }
+  /api/v2/commandes:
+    get:
+      summary: Liste les commandes (v2)
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limite
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: statut
+          schema: { type: string }
+      responses:
+        '200':
+          description: Liste enveloppée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandeListV2'
+    post:
+      summary: Crée une commande (v2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandeInput'
+      responses:
+        '201': { description: Créée }
+        '400': { description: Validation/JSON invalide }
+  /api/v2/commandes/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Lit une commande (v2)
+      responses:
+        '200': { description: OK }
+        '404': { description: Introuvable }
+    put:
+      summary: Modifie une commande (v2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandeInput'
+      responses:
+        '200': { description: OK }
+        '400': { description: Invalide }
+        '404': { description: Introuvable }
+    delete:
+      summary: Supprime une commande (v2)
+      responses:
+        '204': { description: Supprimée }
+        '404': { description: Introuvable }
+components:
+  schemas:
+    CommandeV1:
+      type: object
+      properties:
+        id: { type: integer }
+        client: { type: string }
+        montant: { type: integer }
+        statut: { type: string }
+        date_cmd: { type: string, format: date }
+    CommandeInput:
+      type: object
+      required: [client, montant]
+      properties:
+        client: { type: string }
+        montant: { type: integer }
+        statut: { type: string }
+        date_cmd: { type: string, format: date }
+    CommandeV2:
+      type: object
+      properties:
+        id: { type: integer }
+        client: { type: string }
+        montant:
+          type: object
+          properties:
+            valeur: { type: integer }
+            devise: { type: string, example: MGA }
+        statut: { type: string }
+        date_commande: { type: string, format: date }
+    CommandeListV2:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/CommandeV2' }
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            limite: { type: integer }
+            total: { type: integer }
