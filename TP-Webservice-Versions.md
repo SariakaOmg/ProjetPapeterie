@@ -415,7 +415,10 @@ Si un liste vide renvoie 404 cela peut faire planter ou declencher un erreur che
 | Paramètre | `/commandes?version=2` | Simple à mettre en place | Mélange version et filtres |
 
 **Choix pour ce TP : la version dans l'URL.**
-
+- Stratégie utilisée : version dans l’URL (choix du TP), avec le groupe Flight::group('/api/v1', ...) (app/api/routes.php:5) chargé par app/index.php.
+- Exemple projet : GET/POST/PUT/DELETE /api/v1/commandes -> app/api/v1/CommandeControllerV1.php, qui s’appuie sur le modèle partagé app/models/CommandeModel.php (JSON côté API, HTML côté routes web).
+- Avantage/inconvénient dans ce contexte : URLs faciles à tester (curl/navigateur), mais une v2 devra exposer de nouvelles URLs (/api/v2/...) sans casser v1.
+- Remarque : POST /api/validate/register (app/routes.php:126) est une route API non versionnée, à distinguer des webservices versionnés du TP.
 ---
 
 ## Partie 7 — Créer la version 2 

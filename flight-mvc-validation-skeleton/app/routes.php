@@ -14,6 +14,7 @@ require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/Translator.php';
 require_once __DIR__ . '/models/UserPreferenceModel.php';
+require_once __DIR__ . '/models/CommandeModel.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -136,6 +137,27 @@ Flight::route('GET /forgot-password', ['PasswordResetController', 'showRequestFo
 Flight::route('POST /forgot-password', ['PasswordResetController', 'sendResetLink']);
 Flight::route('GET /reset-password', ['PasswordResetController', 'showResetForm']);
 Flight::route('POST /reset-password', ['PasswordResetController', 'resetPassword']);
+
+// Formulaire web commandes (TP webservice) : réutilise la même validation que l'API.
+Flight::route('GET /commandes/nouveau', $only(['employe', 'gestionnaire', 'admin'], function () {
+    Flight::render('commandes/form', ['errors' => [], 'old' => [], 'success' => isset($_GET['created'])]);
+}));
+Flight::route('POST /commandes/nouveau', $only(['employe', 'gestionnaire', 'admin'], function () {
+    $data = [
+        'client' => trim((string) ($_POST['client'] ?? '')),
+        'montant' => $_POST['montant'] ?? '',
+        'statut' => trim((string) ($_POST['statut'] ?? 'en_attente')),
+        'date_cmd' => trim((string) ($_POST['date_cmd'] ?? '')),
+    ];
+    $erreurs = CommandeModel::valider($data);
+    if (!empty($erreurs)) {
+        Flight::render('commandes/form', ['errors' => $erreurs, 'old' => $data, 'success' => false]);
+        return;
+    }
+    $data['montant'] = (int) $data['montant'];
+    CommandeModel::creer($data);
+    Flight::redirect('/commandes/nouveau?created=1');
+}));
 
 // Employés uniquement (le rôle « utilisateur » historique est normalisé en « employe »).
 Flight::route('GET /orders/listeCommandes', $only(['employe'], [$orderController, 'listeCommandes']));
