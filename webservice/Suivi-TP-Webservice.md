@@ -39,36 +39,98 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
+
+curl -i http://localhost:8000/api/v1/commandes
+HTTP/1.1 200 OK
+X-API-Version: 1
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
+[{"id":1,"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"},{"id":2,"client":"Rabe","montant":20000,"statut":"en_attente","date_cmd":"2026-12-16"}]
+
+
 (commande + réponse)
 ```
 
 ### Partie 3 — 404 JSON
 
 ```
+curl -i http://localhost:8000/api/v1/commandes/99999
+HTTP/1.1 404 Not Found
+X-API-Version: 1
+Deprecation: true
+Content-Type: application/json
+
+{"erreur":"Commande non trouvee"}
+
 (commande + réponse)
 ```
 
 ### Partie 4 — POST / PUT / DELETE
 
 ```
+# POST (création) -> 201
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}'
+# HTTP/1.1 201 Created
+# Location: /api/v1/commandes/3
+# {"id":3,"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}
+
+# PUT (modification) -> 200
+curl -i -X PUT http://localhost:8000/api/v1/commandes/1 \
+  -H "Content-Type: application/json" \
+  -d '{"client":"Rakoto","montant":18000,"statut":"livrée","date_cmd":"2026-12-15"}'
+# HTTP/1.1 200 OK
+# {"id":1,"client":"Rakoto","montant":18000,"statut":"livrée","date_cmd":"2026-12-15"}
+
+# DELETE (suppression) -> 204
+curl -i -X DELETE http://localhost:8000/api/v1/commandes/2
+# HTTP/1.1 204 No Content
+
 (commandes + codes de statut obtenus)
 ```
 
 ### Partie 5 — Validation (400)
 
 ```
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"client":"","montant":-5}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"erreur":"client : obligatoire"}
+
 (commande + réponse)
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
 
 ```
+curl -i "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=en_attente"
+HTTP/1.1 200 OK
+X-API-Version: 2
+Content-Type: application/json
+
+{"data":[{"id":3,"client":"Rakoto","montant":{"valeur":15000,"devise":"MGA"},"statut":"en_attente","date_commande":"2026-12-15"}],"meta":{"page":1,"limite":5,"total":1}}
+
 (commande + réponse)
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
+curl -i http://localhost:8000/api/v1/commandes | head -n 12
+HTTP/1.1 200 OK
+X-API-Version: 1
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
 (commande + en-têtes reçus)
 ```
 
@@ -78,12 +140,12 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Un client existant qui ignore les champs inconnus continue de lire les champs déjà utilisés|
+| 2 | Renommer `date_cmd` en `date_commande` |Cassant |Les clients qui lisent date_cmd ne trouvent plus le champ attendu |
+| 3 | Passer `montant` à un objet `{valeur, devise}` |Cassant |Le type change (nombre → objet) : un client qui attend un entier ne peut plus lire montant comme avant |
+| 4 | Ajouter le paramètre facultatif `?statut=` |Compatible|Sans ce paramètre, la requête et la réponse restent identiques pour les clients existants|
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` |Cassant |Un client qui attend un tableau JSON à la racine échoue s’il ne lit pas data|
+| 6 | Renvoyer 404 au lieu d'une liste vide |Cassant|Un client qui traite 200 + [] comme “aucun résultat” interprétera 404 comme une erreur|
 
 ---
 

@@ -6,7 +6,7 @@ class Reponse
         Flight::json($data, $code);
     }
 
-    public static function erreur(string $message, int $code): void
+    public static function erreur(string|array $message, int $code): void
     {
         Flight::json(['erreur' => $message], $code);
     }

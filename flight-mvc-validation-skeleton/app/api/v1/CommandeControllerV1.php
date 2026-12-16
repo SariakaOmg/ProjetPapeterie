@@ -55,7 +55,8 @@ class CommandeControllerV1
 
         $erreurs = CommandeModel::valider($data);
         if (!empty($erreurs)) {
-            Reponse::erreur($erreurs, 400);
+            $champ = array_key_first($erreurs);
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
             return;
         }
 
@@ -82,7 +83,8 @@ class CommandeControllerV1
         $payload = array_merge($existante, $data);
         $erreurs = CommandeModel::valider($payload);
         if (!empty($erreurs)) {
-            Reponse::erreur($erreurs, 400);
+            $champ = array_key_first($erreurs);
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
             return;
         }
 
