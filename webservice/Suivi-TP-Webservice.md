@@ -172,15 +172,14 @@ Le **n°5 (filtre `?statut=...`)** : c'est un paramètre optionnel compatible (s
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | Oui | |
+| Un élément | Oui | |
+| Élément inexistant (404) | Oui | |
+| Création | Oui | (corps/201 identiques ; en-têtes de dépréciation ajoutés en partie 8, attendu) |
+| Validation (400) | Oui | (format message conservé : `{"erreur":"champ : message"}`) |
+| Suppression | Oui | (statut 204 conservé) |
 
 ---
-
 ## 6. Difficultés rencontrées
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
