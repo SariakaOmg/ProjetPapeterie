@@ -1,16 +1,55 @@
 <?php
 class CommandeModel
 {
-    public static function lister(): array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM commandes ORDER BY id')
-                   ->fetchAll(PDO::FETCH_ASSOC);
+        $sql = 'SELECT * FROM commandes';
+        $params = [];
+
+        if ($statut !== null && $statut !== '') {
+            $sql .= ' WHERE statut = :statut';
+            $params['statut'] = $statut;
+        }
+
+        $sql .= ' ORDER BY id';
+
+        if ($limite !== null) {
+            $sql .= ' LIMIT :limite OFFSET :decalage';
+        }
+
+        $stmt = $pdo->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value, PDO::PARAM_STR);
+        }
+        if ($limite !== null) {
+            $stmt->bindValue(':limite', max(1, $limite), PDO::PARAM_INT);
+            $stmt->bindValue(':decalage', max(0, $decalage), PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $pdo = Flight::db();
+        $sql = 'SELECT COUNT(*) FROM commandes';
+        $params = [];
+
+        if ($statut !== null && $statut !== '') {
+            $sql .= ' WHERE statut = :statut';
+            $params['statut'] = $statut;
+        }
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
     }
 
     public static function trouver(int $id): ?array
     {
-        // TODO : requête préparée, retourne null si absent
         if ($id <= 0) {
             return null;
         }
@@ -23,12 +62,10 @@ class CommandeModel
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return $row ?: null;
-
     }
 
     public static function creer(array $data): int
     {
-        // TODO : INSERT, retourne l'id créé
         $pdo = Flight::db();
         $stmt = $pdo->prepare(
             'INSERT INTO commandes (client, montant, statut, date_cmd) VALUES (:client, :montant, :statut, :date_cmd)'
@@ -41,12 +78,10 @@ class CommandeModel
         ]);
 
         return (int) $pdo->lastInsertId();
-
     }
 
     public static function modifier(int $id, array $data): bool
     {
-        // TODO : UPDATE, retourne false si aucune ligne modifiée
         if ($id <= 0) {
             return false;
         }
@@ -69,7 +104,6 @@ class CommandeModel
 
     public static function supprimer(int $id): bool
     {
-        // TODO : DELETE
         if ($id <= 0) {
             return false;
         }
@@ -85,31 +119,31 @@ class CommandeModel
     {
         $erreurs = [];
         $statutsAutorises = ['en_attente', 'en cours', 'terminée', 'livrée', 'annulée'];
-    
+
         if (empty($data['client']) || !is_string($data['client']) || trim($data['client']) === '') {
             $erreurs['client'] = 'obligatoire';
         }
-    
+
         if (!isset($data['montant']) || !is_numeric($data['montant']) || (int) $data['montant'] < 0) {
             $erreurs['montant'] = 'entier positif attendu';
         }
-    
+
         if (isset($data['statut']) && $data['statut'] !== '') {
             if (!is_string($data['statut']) || !in_array($data['statut'], $statutsAutorises, true)) {
                 $erreurs['statut'] = 'statut non autorisé';
             }
         }
-    
+
         if (isset($data['date_cmd']) && $data['date_cmd'] !== '') {
             $date = $data['date_cmd'];
             $dt = is_string($date) ? DateTime::createFromFormat('Y-m-d', $date) : false;
             $estValide = $dt && $dt->format('Y-m-d') === $date;
-    
+
             if (!$estValide) {
                 $erreurs['date_cmd'] = 'format AAAA-MM-JJ attendu';
             }
         }
-    
+
         return $erreurs;
     }
 }

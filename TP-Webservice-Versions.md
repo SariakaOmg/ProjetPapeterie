@@ -528,8 +528,13 @@ curl -s  http://localhost:8000/api/v1/commandes      # inchangé
 ### Questions
 
 1. Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?
+parce que : le SQL est centralisé dans app/models/CommandeModel.php (lister/compter/trouver/creer/modifier/supprimer). V1 et V2 appellent ce même modèle ; seule la présentation change (CommandePresenterV1/V2, contrôleurs). Une seule source de vérité pour la base
+
 2. Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?
+dans app/models/CommandeModel.php::valider() uniquement. 1 fichier concerné : les API v1/v2 (CommandeControllerV1/V2) et le formulaire web (/commandes/nouveau) réutilisent déjà cette méthode, sans dupliquer la règle
+
 3. Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?
+Le n°5 (filtre ?statut=...) : c’est un paramètre optionnel, donc compatible (un client v1 existant continue de fonctionner sans le fournir). On ne l’a pas mis en v1 pour garder v1 figée (non-régression) et regrouper les évolutions de contrat dans v2 (qui change déjà l’enveloppe/meta, le format date/montant et les erreurs)
 
 **Commit** : `feat(api): version 2`
 

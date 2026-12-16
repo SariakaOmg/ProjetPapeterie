@@ -1,13 +1,17 @@
 <?php
 require_once __DIR__ . '/../Reponse.php';
- class CommandeControllerV1 {
+require_once __DIR__ . '/CommandePresenterV1.php';
 
-    public static function lister(): void {
+class CommandeControllerV1
+{
+    public static function lister(): void
+    {
         $liste = CommandeModel::lister();
-        Flight::json($liste);
+        Reponse::ok(array_map([CommandePresenterV1::class, 'presenter'], $liste), 200);
     }
 
-    public static function lire($id): void {
+    public static function lire($id): void
+    {
         if (!is_numeric($id) || (int) $id <= 0) {
             Reponse::erreur('Identifiant invalide', 400);
             return;
@@ -20,7 +24,7 @@ require_once __DIR__ . '/../Reponse.php';
             return;
         }
 
-        Reponse::ok($commande, 200);
+        Reponse::ok(CommandePresenterV1::presenter($commande), 200);
     }
 
     private static function corpsJson(): ?array
@@ -57,7 +61,8 @@ require_once __DIR__ . '/../Reponse.php';
 
         $id = CommandeModel::creer($data);
         Flight::response()->header('Location', '/api/v1/commandes/' . $id);
-        Reponse::ok(CommandeModel::trouver($id) ?? ['id' => $id], 201);
+        $commande = CommandeModel::trouver($id) ?? ['id' => $id] + $data;
+        Reponse::ok(CommandePresenterV1::presenter($commande), 201);
     }
 
     public static function modifier($id): void
@@ -82,7 +87,7 @@ require_once __DIR__ . '/../Reponse.php';
         }
 
         CommandeModel::modifier($idInt, $payload);
-        Reponse::ok(CommandeModel::trouver($idInt), 200);
+        Reponse::ok(CommandePresenterV1::presenter(CommandeModel::trouver($idInt)), 200);
     }
 
     public static function supprimer($id): void
@@ -99,5 +104,4 @@ require_once __DIR__ . '/../Reponse.php';
 
         Flight::response()->status(204)->send();
     }
- }
-?>
+}
