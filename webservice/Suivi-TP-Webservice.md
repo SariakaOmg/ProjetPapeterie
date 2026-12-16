@@ -153,22 +153,21 @@ Content-Type: application/json
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+L'API renvoie `[]` (un tableau vide) avec `HTTP/1.1 200 OK` et `Content-Type: application/json`. Oui, c'est du JSON valide (une liste vide), car `CommandeModel::lister()` retourne un tableau PHP vide.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Le SQL est centralisé dans `app/models/CommandeModel.php` (`lister/compter/trouver/creer/modifier/supprimer`). Les contrôleurs v1 et v2 appellent le même modèle ; seule la couche de présentation change (`CommandePresenterV1/V2`), donc une seule source de vérité pour la base.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+Dans `app/models/CommandeModel.php::valider()` uniquement. **1 fichier** est concerné, car l'API v1, l'API v2 et le formulaire web réutilisent tous cette même méthode.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le **n°5 (filtre `?statut=...`)** : c'est un paramètre optionnel compatible (sans lui, le comportement reste identique). On ne l'a pas ajouté à la v1 pour la garder figée (non-régression) et regrouper les changements de contrat dans la v2.
 
 ---
-
 ## 5. Test de non-régression de la v1
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
