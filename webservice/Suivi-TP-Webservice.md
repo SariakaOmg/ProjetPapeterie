@@ -16,19 +16,19 @@
 | 0 | Préparation | Termine | 15mn| e690cf0|
 | 1 | Isoler le modèle | Termine |5mn|c55f0e0|
 | 2 | Première route API v1 | Termine | 15mn |5ed2210|
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
+| 3 | Codes HTTP et erreurs JSON | Termine |15mn |3c26bab |
+| 4 | POST, PUT, DELETE | Termine | 15mn|5ed2210 |
 | 0 | Préparation | En cours | 15mn| e690cf0|
-| 1 | Isoler le modèle | À faire |5mn|c55f0e0|
-| 2 | Première route API v1 | À faire | | |
+| 1 | Isoler le modèle | Termine |5mn|c55f0e0|
+| 2 | Première route API v1 | Termine |10mn |5ed2210 |
 | 3 | Codes HTTP et erreurs JSON | termine | 15mn| 453b36b|
 | 4 | POST, PUT, DELETE | termine |15mn | f7a7812|
-| 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
-| 10 | Facultatif | À faire | | |
+| 5 | Validation et format d'erreur v1 | Termine |15mn | |
+| 6 | Pourquoi versionner (exercice) | Termine | 15mn| |
+| 7 | Version 2 | Termine |20mn | f9bc895|
+| 8 | Dépréciation de la v1 | Termine |20mn | |
+| 9 | Documentation | Termine |20mn | |
+| 10 | Facultatif | Termine | 15mn|777d9bd |
 
 ---
 
@@ -198,12 +198,12 @@ L'IA est autorisée. Notez chaque usage significatif.
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
 | Frontend|Claude|Proposer un CSS pour afficher des cartes produits avec des images de taille uniforme|Adaptée au style du projet|test visuel dans le navigateur sur differentes tailles d'ecran|
 |Backend|Claude|Exemple de validation de formulaire côté serveur et côté client | Adaptée aux champs du projet| Tests manuels avec des données valides et invalides.|
-| | | | | |
+|Backend |Gemini |Le curl ne retournait jamais du json mais tjrs de l'html alors qu'on a deja ajouter des fonctions, c'est quoi le probleme? |Rejetee |tests avec curl dans le terminal |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
 …
-
+Le curl ne retournait jamais du json mais du html, on lui a demande c'etait quoi le probleme et il avait dit qu'on devait effacer quelques lignes dans le bootstrap.php mais quand on l'a fait, il y avait plus d'erreur que d'habitude et en fait la solution qu'on a trouve c'est qu'il a juste fallu ajouter le chemin du bootstrap.php dans l'index.php.
 ---
 
 ## 8. Répartition du travail dans le binôme
