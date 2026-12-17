@@ -27,7 +27,7 @@
 | 6 | Pourquoi versionner (exercice) | Termine | 15mn| bf2feda|
 | 7 | Version 2 | Termine |20mn | f9bc895|
 | 8 | Dépréciation de la v1 | Termine |20mn | e304cd2|
-| 9 | Documentation | Termine |20mn | |
+| 9 | Documentation | Termine |20mn | d93ace3|
 | 10 | Facultatif | Termine | 15mn|777d9bd |
 
 ---
