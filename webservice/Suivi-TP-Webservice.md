@@ -184,8 +184,8 @@ Le **n°5 (filtre `?statut=...`)** : c'est un paramètre optionnel compatible (s
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
-| | | |
+| Frontend |Les images des produits avaient des tailles différentes, ce qui désalignait les cartes| Mise en place d'un style CSS fixe avec object-fit: cover pour uniformiser l'affichage|
+| Backend|Certaines données saisies étaient envoyées vides ou incorrectes|Ajout de validations côté client et côté serveur avant l'enregistrement|
 | | | |
 
 ---
@@ -196,8 +196,8 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
+| Frontend|Claude|Proposer un CSS pour afficher des cartes produits avec des images de taille uniforme|Adaptée au style du projet|test visuel dans le navigateur sur differentes tailles d'ecran|
+|Backend|Claude|Exemple de validation de formulaire côté serveur et côté client | Adaptée aux champs du projet| Tests manuels avec des données valides et invalides.|
 | | | | | |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
@@ -210,8 +210,8 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| ETU004264 (mimikely352-ship-it)|Backend : modèles/contrôleurs PHP (Flight), base SQLite (schema.sql, requêtes préparées), authentification/rôles, gestion des commandes et statuts, journal d'actions, corbeille, alertes SQL et enregistrement des préférences côté serveur|Tests et relecture du frontend : parcours des formulaires, affichage des messages/alertes, vérification des vues, filtres et comportement sur navigateur|
+| ETU004067 (SariakaOmg)| Frontend : vues PHP/HTML, mise en page CSS, pages catalogue/tableau de bord/listes, formulaires côté client, affichage de la corbeille/préférences et script JS de gestion de perte de connexion avec réessai, Wireframe |Tests et relecture du backend : contrôle des routes selon les rôles, requêtes SQL, réinitialisation de mot de passe, journalisation et cohérence des données après action|
 
 ---
 
@@ -219,12 +219,12 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. L’organisation en MVC (modèle, vue, contrôleur) permet de séparer la logique métier, l’affichage et le traitement des requêtes, ce qui rend le projet plus clair à maintenir
+2. La sécurité doit être gérée côté serveur : mots de passe hachés, requêtes SQL préparées, validation des saisies et contrôle des rôles sur chaque route sensible
+3. La traçabilité des actions (journal, historique des statuts, corbeille) aide à comprendre ce qui s’est passé dans l’application et à corriger ou restaurer en cas d’erreur
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-…
+Uniformiser les réponses des routes (codes HTTP cohérents et même format de message pour les succès/erreurs) afin de faciliter les tests avec curl et le traitement des réponses côté frontend
 
 
