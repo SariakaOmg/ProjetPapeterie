@@ -23,7 +23,7 @@
 | 2 | Première route API v1 | Termine |10mn |5ed2210 |
 | 3 | Codes HTTP et erreurs JSON | termine | 15mn| 453b36b|
 | 4 | POST, PUT, DELETE | termine |15mn | f7a7812|
-| 5 | Validation et format d'erreur v1 | Termine |15mn | |
+| 5 | Validation et format d'erreur v1 | Termine |15mn |d93ace3|
 | 6 | Pourquoi versionner (exercice) | Termine | 15mn| bf2feda|
 | 7 | Version 2 | Termine |20mn | f9bc895|
 | 8 | Dépréciation de la v1 | Termine |20mn | e304cd2|
